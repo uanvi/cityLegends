@@ -1,0 +1,4 @@
+# Python-скрипти обробки графіки (scripts/*.py)
+# pip install -r requirements.txt
+numpy>=2.0
+Pillow>=11.0

@@ -1,0 +1,212 @@
+/* ───────────── Головна: «Брама» ─────────────
+   Гравюра-панорама країни (Львів · брама · Кам'янець · Лавра) з паралаксом шарів → камера входить у браму →
+   коридор із ліхтарем → анонс нової легенди. Далі — статичні розділи. Без .fx — звичайна сторінка. */
+
+@import './base.css';
+
+/* ───────── брама (статична версія = звичайний потік) ───────── */
+.gate { position: relative; background: var(--parch); }
+.gate__stage { position: relative; display: flex; flex-direction: column; }
+.gate__scene, .gate__fade { display: none; }
+.gate__still { order: 1; width: 100%; height: auto; }
+
+.intro { position: relative; text-align: center; color: var(--soot); padding: calc(var(--bar) + 6svh) 1.2rem 4svh; }
+.intro__h1 {
+  font-family: 'Cormorant SC', serif; font-weight: 500; line-height: .92; letter-spacing: .015em;
+  font-size: clamp(3.3rem, min(8vw, 13.5svh), 8.6rem);
+}
+.intro__h1 span { display: block; margin-top: .5em; font-size: .29em; letter-spacing: .34em; padding-left: .34em; line-height: 1.2; }
+.intro__lead { font-style: italic; max-width: 32em; margin: 1.05em auto 0; font-size: clamp(1rem, min(1.55vw, 3.1svh), 1.45rem); line-height: 1.35; text-wrap: balance; }
+/* головна дія першого екрана: темна табличка з увігнутими кутами й тонкою внутрішньою рамкою (як гравірована етикетка) */
+.intro__read {
+  --r: .55em;
+  position: relative; display: inline-flex; align-items: center; gap: .9em; margin-top: clamp(1rem, 3.4svh, 2rem);
+  padding: .62em 1.7em .68em; text-decoration: none; font-style: italic; color: var(--parch); background: #221c16;
+  font-size: clamp(1.05rem, min(1.5vw, 3.2svh), 1.45rem); letter-spacing: .01em;
+  -webkit-mask: radial-gradient(var(--r) at var(--r) var(--r), #0000 98%, #000) calc(-1 * var(--r)) calc(-1 * var(--r));
+  mask: radial-gradient(var(--r) at var(--r) var(--r), #0000 98%, #000) calc(-1 * var(--r)) calc(-1 * var(--r));
+  transition: background-color .3s;
+}
+.intro__read::before {
+  content: ''; position: absolute; inset: .28em; border: 1px solid rgba(230, 212, 187, .55); pointer-events: none;
+  -webkit-mask: radial-gradient(var(--r) at var(--r) var(--r), #0000 98%, #000) calc(-1 * var(--r)) calc(-1 * var(--r));
+  mask: radial-gradient(var(--r) at var(--r) var(--r), #0000 98%, #000) calc(-1 * var(--r)) calc(-1 * var(--r));
+}
+.intro__read i { font-style: normal; transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+.intro__read:hover, .intro__read:focus-visible { background: #120f0c; }
+.intro__read:hover i, .intro__read:focus-visible i { transform: translateX(.3em); }
+.intro__read:focus-visible { outline: 2px solid var(--soot); outline-offset: 5px; }
+
+/* підказка біля брами — лише в сцені; у статичній статті брами-сцени немає */
+.gate__hint { display: none; }
+
+.feature {
+  order: 2; display: grid; justify-items: center; gap: 1rem; text-align: center;
+  padding: 10svh 1.4rem 12svh; background: var(--abyss); color: var(--paper);
+}
+.feature__art { position: relative; width: min(74vw, 420px); aspect-ratio: 1; }
+.feature__glow {
+  position: absolute; inset: -16%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(232, 169, 69, .36), rgba(232, 169, 69, .12) 45%, transparent 100%);
+}
+.feature__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.feature__text { max-width: 30rem; }
+/* підписи — в em від базового кегля (--base), щоб росли разом з екраном, а не застигали в 11 px */
+.feature__kicker { font-family: 'Cormorant SC', serif; letter-spacing: .26em; font-size: .64em; opacity: .8; margin-bottom: .45em; }
+.feature__place { font-family: 'Cormorant SC', serif; letter-spacing: .2em; font-size: .74em; color: var(--lamp); }
+.feature__title { font-family: 'Cormorant SC', serif; font-weight: 500; font-size: clamp(2rem, 1.3rem + 2.6vw, 3.5rem); line-height: 1; margin: .3em 0 .45em; letter-spacing: .03em; }
+.feature__hook { font-style: italic; opacity: .92; }
+.feature__cta {
+  display: inline-flex; align-items: baseline; gap: .9em; margin-top: 1.3em; padding: .7em 1.5em .75em;
+  border: 1px solid rgba(232, 169, 69, .7); border-radius: 999px; text-decoration: none; color: var(--paper);
+  font-family: 'Cormorant SC', serif; letter-spacing: .2em; font-size: .86rem;
+  background: rgba(232, 169, 69, .08); transition: background .3s, border-color .3s, color .3s;
+}
+.feature__cta:hover, .feature__cta:focus-visible { background: var(--lamp); color: var(--soot); border-color: var(--lamp); outline: none; }
+.feature__time { opacity: .65; letter-spacing: .1em; }
+
+.dive { position: fixed; inset: 0; z-index: 70; background: var(--paper); clip-path: circle(0 at 50% 50%); pointer-events: none; }
+html:not(.fx) .bar { position: absolute; }
+
+/* ───────── брама: сцена (.fx) ───────── */
+/* 100svh екрана + 255svh прокрутки (= 280svh × FLOW_C з home.js: частину проходу коридором прибрано) */
+.fx .gate { height: 355svh; }
+/* Сцена на ВЕЛИКИЙ вьюпорт (lvh): на телефоні адресний рядок ховається під час прокрутки, екран стає вищим —
+   і при 100svh під сценою проступала світла смуга фону. Висота сцени при цьому стала, тож полотно не перемальовується
+   на кожне ховання рядка; текст (анонс) тримаємо у гарантовано видимій частині — 100svh згори. */
+.fx .gate__stage { display: block; position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; background: var(--parch); }
+/* перший кадр до готовності полотна — та сама геометрія, що й frame(w, h, 0) у home.js (h — висота сцени, тобто lvh) */
+.fx .gate__still { position: absolute; bottom: 0; left: 50%; width: max(100%, 62vh * 1930 / 815); width: max(100%, 62lvh * 1930 / 815); height: auto; max-width: none; transform: translateX(-50%); }
+.fx .gate__scene { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s ease; }
+.fx .gate.is-live .gate__scene { opacity: 1; }
+.fx .gate.is-live .gate__still { visibility: hidden; transition: visibility 0s .6s; }
+/* наприкінці секції низ кадру тоне в темряві — шов із «Наступною легендою» зникає */
+.fx .gate__fade {
+  display: block; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; pointer-events: none; opacity: 0;
+  background: linear-gradient(to bottom, rgba(12, 18, 20, 0), rgba(12, 18, 20, .75) 55%, var(--abyss));
+}
+.fx .intro { position: absolute; left: 0; right: 0; top: calc(var(--bar) + 1.5svh); padding: 0 1.2rem; will-change: transform, opacity; }
+/* тиха підказка внизу видимої частини екрана (сцена має висоту lvh, видимо щонайменше svh) */
+.fx .gate__hint {
+  position: absolute; left: 50%; bottom: calc(100lvh - 100svh + 2.6svh); transform: translateX(-50%); z-index: 2;
+  /* на дрібній штриховці гравюри текст без підкладки губиться — тому невелика паперова плашка */
+  display: inline-flex; align-items: center; gap: .55em; text-decoration: none; white-space: nowrap;
+  padding: .42em 1.15em .46em; border-radius: 999px; color: var(--soot);
+  background: rgba(230, 212, 187, .9); border: 1px solid rgba(23, 19, 15, .22);
+  box-shadow: 0 2px 16px rgba(23, 19, 15, .28);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  font-family: 'Cormorant SC', serif; letter-spacing: .08em; font-size: clamp(.9rem, min(1.05vw, 2.2svh), 1.05rem);
+  transition: background-color .3s, border-color .3s;
+}
+.fx .gate__hint:hover, .fx .gate__hint:focus-visible { background: rgba(236, 226, 206, .97); border-color: var(--cinnabar); }
+.fx .gate__hint:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
+.fx .gate__hint i { font-style: normal; line-height: 1; animation: nudge 2.4s ease-in-out infinite; }
+@keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(.28em); } }
+
+.fx .feature {
+  position: absolute; inset: 0 0 auto; height: 100svh; padding: calc(var(--bar) + 3svh) 1.4rem 5svh; background: none;
+  grid-template-rows: minmax(0, 1fr) auto; align-content: center; gap: .6rem; visibility: hidden;
+}
+.fx .feature__art { width: auto; height: 100%; max-height: 46svh; max-width: 82vw; align-self: end; }
+.fx .feature__img {
+  --r: 118;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--r) * 1% - 18%), transparent calc(var(--r) * 1%));
+  mask-image: linear-gradient(to bottom, #000 calc(var(--r) * 1% - 18%), transparent calc(var(--r) * 1%));
+}
+.fx .feature__text { will-change: transform, opacity; text-shadow: 0 1px 14px rgba(8, 6, 4, .85), 0 0 2px rgba(8, 6, 4, .6); }
+
+/* портрет: панорама стоїть на низу кадру (80% висоти), над нею — небо-папір (має збігатися з frame() у home.js) */
+@media (max-aspect-ratio: 1 / 1) {
+  .fx .gate__still { width: max(100%, 80vh * 1930 / 815); width: max(100%, 80lvh * 1930 / 815); transform: translateX(-50.52%); }
+}
+@media (min-width: 900px), (min-aspect-ratio: 1 / 1) {
+  .fx .intro { top: calc(var(--bar) + 2.5svh); }
+  .fx .feature {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); grid-template-rows: 1fr; align-items: center;
+    text-align: left; column-gap: 4vw; padding: calc(var(--bar) + 2svh) 8vw 4svh;
+  }
+  .fx .feature__art { height: auto; width: min(38vw, 64svh); max-height: none; justify-self: end; align-self: center; }
+  .fx .feature__text { justify-self: start; }
+}
+/* низькі екрани */
+@media (max-height: 700px) and (max-aspect-ratio: 1 / 1) {
+  .fx .feature { gap: .3rem; }
+  .fx .feature__title { font-size: 1.8rem; margin: .25em 0 .3em; }
+  .fx .feature__hook { font-size: .92em; line-height: 1.4; }
+  .fx .feature__cta { margin-top: .8em; }
+}
+@media (max-height: 560px) and (min-aspect-ratio: 1 / 1) {
+  .intro__h1 { font-size: clamp(2.2rem, 12svh, 4rem); }
+  .intro__lead { margin-top: .6em; }
+}
+
+/* ───────── наступна легенда (статично) ───────── */
+.beyond { position: relative; background: var(--abyss); color: var(--paper); }
+.beyond__pic { position: relative; aspect-ratio: 4 / 5; overflow: hidden; }
+/* арка виринає з темряви коридору: верх зображення починається з того ж кольору, яким закінчилась брама */
+.beyond__pic::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: 40%; z-index: 1; pointer-events: none;
+  background: linear-gradient(var(--abyss), rgba(12, 18, 20, .6) 35%, rgba(12, 18, 20, 0));
+}
+.beyond__pic::after { content: ''; position: absolute; inset: auto 0 0; height: 35%; background: linear-gradient(transparent, var(--abyss)); pointer-events: none; }
+.beyond__img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
+.beyond__text { position: relative; z-index: 2; padding: 0 1.4rem 6svh; margin: -10svh auto 0; text-align: center; max-width: 32rem; }
+.beyond__soon { margin-top: 1.2em; font-family: 'Cormorant SC', serif; letter-spacing: .22em; font-size: .66em; opacity: .7; }
+@media (min-width: 700px) {
+  .beyond__pic { aspect-ratio: 1930 / 815; }
+  .beyond__pic::after { inset: 0; height: auto; background: linear-gradient(to right, rgba(12, 18, 20, .55), transparent 42%), linear-gradient(transparent 72%, var(--abyss)); }
+  .beyond__img { object-position: 50% 50%; }
+  .beyond__text { position: absolute; left: 5vw; top: 50%; transform: translateY(-50%); width: min(32vw, 30rem); margin: 0; padding: 0; text-align: left; }
+}
+
+/* ───────── каталог ───────── */
+/* «Усі легенди» займає повний екран: заголовок і картки по центру, згори — запас під верхню смугу */
+.all {
+  position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
+  padding: calc(var(--bar) + 4svh) clamp(1rem, 4vw, 3rem) 6svh; background: var(--abyss);
+}
+.all > .cards { width: 100%; }
+/* на низьких широких екранах знахідки обмежені висотою, щоб блок не виходив за екран */
+@media (min-width: 900px) { .all .card__art { width: min(100%, 30svh); } }
+.all__h, .next__h { font-family: 'Cormorant SC', serif; font-weight: 500; text-align: center; letter-spacing: .12em; font-size: clamp(1.8rem, 1.3rem + 2vw, 2.8rem); }
+.cards {
+  list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.2rem 1rem;
+  max-width: 76rem; margin: 6svh auto 0;
+}
+.card, .card__a { display: grid; justify-items: center; text-align: center; text-decoration: none; gap: .3rem; }
+.card__art { position: relative; width: 100%; aspect-ratio: 1; margin-bottom: .4rem; }
+.card__art::before {
+  content: ''; position: absolute; inset: -6%; border-radius: 50%; opacity: .35; transition: opacity .5s;
+  background: radial-gradient(closest-side, rgba(232, 169, 69, .4), rgba(232, 169, 69, .1) 50%, transparent);
+}
+.card__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+/* відгук на наведення — лише в карток-посилань; майбутні легенди спокійно стоять на полиці */
+.card__a:hover .card__art::before, .card__a:focus-visible .card__art::before { opacity: 1; }
+.card__a:hover .card__img, .card__a:focus-visible .card__img { transform: translateY(-4%) scale(1.04); }
+.card__a:focus-visible { outline: 1px solid var(--lamp); outline-offset: 8px; }
+/* місце й статус відповідають на «де це» і «чи можна читати» — не дрібніше 14 px навіть на телефоні */
+.card__place { font-family: 'Cormorant SC', serif; letter-spacing: .06em; font-size: max(14px, .74em); line-height: 1.25; opacity: .9; }
+.card__title { font-family: 'Cormorant SC', serif; font-size: 1.22em; line-height: 1.1; }
+.card__state { font-family: 'Cormorant SC', serif; letter-spacing: .08em; font-size: max(14px, .7em); color: var(--paper-d); opacity: .85; }
+.card--live .card__state { color: var(--lamp); opacity: 1; font-size: max(15px, .76em); }
+.card__state i { font-style: normal; display: inline-block; transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+.card__a:hover .card__state i, .card__a:focus-visible .card__state i { transform: translateX(.25em); }
+/* доступна легенда — тепле світіння постійно; майбутні — тихіша «полиця»: знахідка менша й приглушена, назва блідіша.
+   Рамка знахідки та сама (рядки підписів у сітці стоять рівно), зменшується лише зображення всередині. */
+.card--live .card__art::before { opacity: .7; }
+.card:not(.card--live) .card__art::before { opacity: .12; }
+.card:not(.card--live) .card__img { transform: scale(.8); filter: grayscale(.45) brightness(.78); }
+.card:not(.card--live) .card__title { opacity: .72; }
+@media (min-width: 900px) { .cards { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2rem; } }
+
+/* «Наступні міста» — окремий блок після каталогу; заголовок — як у розділу «Усі легенди» */
+.next { padding: 10svh clamp(1rem, 4vw, 3rem) 14svh; text-align: center; background: var(--abyss); }
+.next__list { max-width: 44rem; margin: 1.4em auto 0; font-family: 'Cormorant SC', serif; letter-spacing: .1em; line-height: 2; opacity: .45; font-size: .98em; }
+
+
+/* ───────── дотик: м'які зупинки на анонсі, «Наступній легенді» й каталозі (лише якщо прокрутка вщухає поруч) ───────── */
+@media (hover: none) {
+  html.fx { scroll-snap-type: y proximity; }
+  .fx .gate { scroll-snap-align: end; }
+  .fx .beyond, .fx .all { scroll-snap-align: start; }
+}

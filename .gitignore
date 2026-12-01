@@ -1,0 +1,11 @@
+node_modules/
+dist/
+logs/
+*.log
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+
+# Оригінали графіки (PNG, ~110 МБ) — лише локально, у git не йдуть; резервна копія — окремо.
+# Сайт збирається з public/art/ (згенеровані WebP), які в git є.
+/art/

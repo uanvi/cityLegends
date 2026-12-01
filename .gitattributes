@@ -1,0 +1,11 @@
+# Текст — завжди LF у репозиторії (Windows/macOS/Linux однаково)
+* text=auto eol=lf
+
+# Бінарні файли — без перетворень і текстових диффів
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.webp binary
+*.ico  binary
+*.woff binary
+*.woff2 binary

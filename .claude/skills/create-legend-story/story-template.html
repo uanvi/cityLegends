@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Каркас сторінки легенди. Скопіюй у корінь як <slug>.html, заміни <…>, додай у build.rollupOptions.input (vite.config.js). -->
+  <title><Назва> — <Місто>, <рік> · Дивопис</title>
+  <meta name="description" content="<Одне речення про історію, без вигаданих фактів>">
+  <meta name="theme-color" content="#EAE2D2">
+  <link rel="canonical" href="https://dyvopys.com.ua/<slug>.html">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="tdm-reservation" content="1">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta property="og:site_name" content="Дивопис">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="<Назва> — <Місто>, <рік> · Дивопис">
+  <meta property="og:description" content="<те саме речення>">
+  <meta property="og:url" content="https://dyvopys.com.ua/<slug>.html">
+  <meta property="og:image" content="https://dyvopys.com.ua/og/<slug>.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="<що на прев'ю>">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" as="image" href="/art/<код>-01-title-900.webp" imagesrcset="/art/<код>-01-title-900.webp 900w, /art/<код>-01-title-1800.webp 1800w" imagesizes="100vw" fetchpriority="high">
+  <script>
+    // НЕ ЗМІНЮВАТИ: js / fx — сцена лише там, де браузер виконує модулі й не просить зменшити рух; інакше — звичайна стаття.
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      if ('noModule' in HTMLScriptElement.prototype && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && location.search.indexOf('static') < 0) {
+        d.classList.add('fx');
+        // запобіжник: модуль сцени не запустився (file://, блокування, помилка мережі) → звичайна сторінка, а не «застигла» сцена
+        document.addEventListener('DOMContentLoaded', function () { if (!window.__scene) d.classList.remove('fx'); });
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="gauge" aria-hidden="true"><i class="gauge__rope"></i><i class="gauge__lot"></i></div>
+
+  <nav class="topbar" aria-label="Сайт">
+    <a class="topbar__brand" href="./">Дивопис <span>· легенди українських міст</span></a>
+    <span class="topbar__nav">
+      <a class="topbar__link" href="./#all">Усі легенди</a>
+      <a class="topbar__link" href="./about.html">Про проєкт</a>
+    </span>
+  </nav>
+
+  <main id="story">
+
+    <!-- S0 · Титул: повний кадр, назва, «Місце · вік» (напр. «Київ · XVII ст.»), підказка гортати -->
+    <header class="hero" data-bg="paper paper" data-depth="0 0" data-tone="light">
+      <div class="hero__art">
+        <x-img n="<код>-01-title" w="1536" h="1024" class="hero__img" alt="<що на кадрі>" eager></x-img>
+      </div>
+      <div class="hero__title">
+        <h1 class="hero__h1"><Назва></h1>
+        <p class="hero__sub"><Місто> · <рік></p>
+      </div>
+      <p class="hero__hint" aria-hidden="true">гортайте вниз</p>
+      <i class="hero__line" aria-hidden="true"></i>
+    </header>
+
+    <!-- Пролог: 1–2 короткі абзаци -->
+    <section class="prologue" data-bg="paper paper" data-depth="0 0.05" data-tone="light">
+      <p class="line line--lead reveal"><Перший рядок></p>
+      <p class="line reveal"><Абзац></p>
+    </section>
+
+    <!-- Розділ I: закріплена сцена. --len — довжина прокрутки в svh. Кожен абсолютний шар — у .stage (позиціонований контейнер)
+         і з правилом для статики (html:not(.fx) …). Удари тексту: .beat t | m | b (верх / центр / низ кадру). -->
+    <section class="pin pin--<розділ> dark" id="<розділ>" style="--len:450" data-bg="paper deep" data-depth="0.05 0.4" data-tone="dark">
+      <div class="stage">
+        <div class="imgbox">
+          <x-img n="<код>-02-<кадр>" w="1024" h="1536" class="<клас-шару>" alt="<що на кадрі>"></x-img>
+        </div>
+        <div class="night" aria-hidden="true"></div>
+        <div class="beat m beat--head"><div class="beat__in"><h2 class="chapter"><span class="chapter__n">I</span><span class="chapter__t"><Назва розділу></span></h2></div></div>
+        <div class="beat t"><div class="beat__in"><p class="beat__p"><Текст удару></p></div></div>
+      </div>
+    </section>
+
+    <!-- Пауза без слів / окремий рядок у тиші -->
+    <section class="silence dark" data-bg="deep deep" data-depth="0.4 0.42" data-tone="dark">
+      <p class="silence__line"><Рядок у тиші></p>
+    </section>
+
+    <!-- … розділи II–N, кульмінація (найдовша .pin з паузою без слів на початку) … -->
+
+    <!-- Останній рядок окремо -->
+    <section class="last dark" data-bg="deep deep" data-depth="0.3 0.3" data-tone="dark">
+      <p class="last__line"><Останній рядок></p>
+    </section>
+
+    <!-- Кінцівка: лише джерело переказу й куди далі. © і навігація сайту — у спільному футері (.foot) нижче, не тут. -->
+    <section class="colophon dark" data-bg="deep deep" data-depth="0.3 0.3" data-tone="dark" aria-label="Про цю історію">
+      <p><Джерело переказу — дає замовник; якщо це художня обробка, так і написати></p>
+      <nav class="colophon__nav" aria-label="Далі">
+        <a class="colophon__all" href="./#all">← Усі легенди</a>
+        <p class="colophon__next">Наступна легенда — «<Назва>», <Місто>. Готується.</p>
+      </nav>
+    </section>
+
+  </main>
+
+  <!-- Спільний футер сайту — дослівно як на інших сторінках (стилі: src/foot.css) -->
+  <footer class="foot">
+    <x-img n="page-footer" w="2172" h="724" class="foot__art" sizes="60vw" alt=""></x-img>
+    <div class="foot__in">
+      <a class="foot__brand" href="./"><span class="foot__name">Дивопис</span><span class="foot__tag">Легенди українських міст</span></a>
+      <nav class="foot__nav" aria-label="Сайт"><a href="./about.html">Про проєкт</a><a href="#">На початок <i aria-hidden="true">↑</i></a></nav>
+      <p class="foot__rights">© <рік> Дивопис. Легенди — народне надбання. Художня обробка, ілюстрації й подача — авторські.</p>
+    </div>
+  </footer>
+
+  <!-- Модуль має встановити window.__scene = true одразу після import-ів -->
+  <script type="module" src="/src/<slug>.js"></script>
+</body>
+</html>

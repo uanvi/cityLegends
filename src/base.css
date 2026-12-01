@@ -1,0 +1,54 @@
+/* ───────────── Спільне для сторінок сайту (головна, «Про Дивопис», 404): токени, основа, верхня смуга; футер — foot.css ───────────── */
+@import './foot.css';
+
+:root {
+  --paper: #EAE2D2;
+  --paper-d: #D6CBB5;
+  --soot: #17130F;
+  --clay: #6E5139;
+  --clay-d: #3A2A1E;
+  --lamp: #E8A945;
+  --cinnabar: #B8382A;
+  --abyss: #0C1214;
+  --parch: #E6D4BB; /* папір панорами героя */
+  --base: clamp(1.15rem, 1.05rem + 0.45vw, 1.4rem);
+  --bar: 52px;
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .05 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--abyss); -webkit-text-size-adjust: 100%; scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+body {
+  margin: 0; background: var(--abyss); color: var(--paper);
+  font-family: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif; font-weight: 500;
+  font-size: var(--base); line-height: 1.5; overflow-x: hidden; text-wrap: pretty;
+}
+img { display: block; max-width: 100%; }
+.missing { visibility: hidden; }
+h1, h2, p, figure, ol, ul { margin: 0; padding: 0; }
+a { color: inherit; }
+.grain { position: fixed; inset: 0; pointer-events: none; z-index: 60; background-image: var(--noise); opacity: .14; }
+
+/* ───────── верхня смуга ───────── */
+.bar {
+  position: fixed; inset: 0 0 auto 0; height: var(--bar); z-index: 50;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(1rem, 3vw, 2.4rem);
+  color: var(--soot); font-family: 'Cormorant SC', serif; letter-spacing: .12em;
+  font-size: calc(var(--base) * .68); /* росте разом з основним кеглем: ~12.5 px на телефоні, ~15 px на широкому */
+  transition: color .4s;
+}
+/* підкладка-туман під смугою: світла над папером, темна над підземеллям — текст читається над будь-яким кадром */
+.bar::before, .bar::after {
+  content: ''; position: absolute; inset: 0 0 -70% 0; z-index: -1; pointer-events: none; transition: opacity .4s;
+}
+.bar::before { background: linear-gradient(rgba(230, 212, 187, .94), rgba(230, 212, 187, .7) 50%, rgba(230, 212, 187, 0)); }
+.bar::after { background: linear-gradient(rgba(12, 18, 20, .88), rgba(12, 18, 20, .55) 50%, rgba(12, 18, 20, 0)); opacity: 0; }
+.bar.is-dark::before { opacity: 0; }
+.bar.is-dark::after { opacity: 1; }
+.bar a { text-decoration: none; }
+.bar__brand span { opacity: .78; }
+@media (max-width: 420px) { .bar__brand span { display: none; } }
+.bar__link { border-bottom: 1px solid currentColor; padding-bottom: 1px; }
+.bar.is-dark { color: var(--paper); }
+.bar__nav { display: flex; gap: clamp(1rem, 2.4vw, 2rem); align-items: center; }

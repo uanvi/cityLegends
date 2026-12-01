@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Генерує чисту «підкладку-ґрунт» для героя (луки на всю ширину) у стилі вирізок art/Hero. Запуск з кореня проєкту.
+cd "$(dirname "$0")/.."
+N="${1:-ground-src}"
+codex exec -s workspace-write --skip-git-repo-check --image art/Hero/_style-ref.png -- "Use your image generation tool to create ONE image in landscape format 1536x1024, then save it as a PNG file at ./art/Hero/$N.png (relative to the current directory). Do not write any code or other files.
+
+Image: match EXACTLY the drawing technique of the attached reference image: copperplate etching / engraving, fine sepia-brown ink hatching and cross-hatching on warm parchment paper (#E6D4BB), the same line density, the same tonal range, the same light from the upper left. Subject: an empty open meadow seen from a low eye level, wide and nearly flat: tall grasses, wild herbs and seed heads, low shrubs and a few small round bushes, gently undulating ground with soft hollows, thin morning mist lying at the far edge of the meadow. The meadow fills the lower 62% of the image; detail and contrast grow toward the bottom edge, where the foreground grass blades are large and crisp. The upper 38% is plain empty parchment; the far edge of the meadow dissolves softly into mist and paper, with no horizon line drawn. The texture is evenly spread across the full width and continues off both the left and the right edge, with no focal point and nothing in the centre. Absolutely no buildings, no walls, no fences, no road, no path, no rocks, no large trees, no mountains, no people, no animals, no text, no frame, no border, no vignette." > "logs/$N.log" 2>&1
+[ -f "art/Hero/$N.png" ] && echo "ok   $N" || echo "FAIL $N"

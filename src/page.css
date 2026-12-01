@@ -1,0 +1,84 @@
+/* ───────────── Прості сторінки: «Про антологію» і 404 ─────────────
+   Без сцен прокрутки. Рух — лише CSS і лише якщо користувач не просить зменшити рух. */
+@import './base.css';
+
+body.page { background: var(--parch); color: var(--soot); }
+.page .grain { opacity: .1; }
+
+/* ───────── спільне: заголовок-серіф, посилання «текст →» з підкресленням ───────── */
+.title { font-family: 'Cormorant Garamond', serif; font-weight: 500; line-height: 1; letter-spacing: -.005em; text-wrap: balance; }
+.go {
+  display: inline-flex; align-items: baseline; gap: .45em; text-decoration: none; font-size: 1.12em;
+  transition: color .3s;
+}
+.go span { border-bottom: 1px solid currentColor; padding-bottom: .08em; transition: border-color .3s; }
+.go i { font-style: normal; transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+.go:hover span, .go:focus-visible span { border-color: var(--cinnabar); }
+.go:hover i, .go:focus-visible i { transform: translateX(.25em); }
+.go:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
+
+/* ───────── «Про антологію»: текст ліворуч, гравюра праворуч на всю висоту ───────── */
+.about { display: grid; }
+.about__hero { display: grid; align-items: center; min-height: 100svh; }
+.about__text { padding: calc(var(--bar) + 6svh) clamp(1.4rem, 5vw, 4rem) 4svh; max-width: 40rem; }
+.about__h1 { font-size: clamp(2.6rem, 1.4rem + 3.9vw, 5.8rem); }
+.about__p { margin-top: 1.1em; font-size: 1.1em; line-height: 1.45; max-width: 25em; }
+.about__p + .about__p { margin-top: .9em; }
+.about .go { margin-top: 2.2em; }
+.about__art { position: relative; }
+.about__img { width: 100%; height: auto; }
+
+@media (min-width: 900px), (min-aspect-ratio: 4 / 3) {
+  .about__hero { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+  .about__text { position: relative; z-index: 1; padding-left: clamp(2rem, 5vw, 5rem); }
+  /* гравюра в своїй колонці, доходить до правого краю; висота — не більше екрана */
+  .about__h1 { font-size: clamp(2.6rem, 1.4rem + 3.4vw, 5.4rem); white-space: nowrap; }
+  /* гравюра доходить до правого краю й трохи заходить під текстову колонку (там лише прозорий край плюща) */
+  .about__art { align-self: stretch; display: flex; align-items: center; justify-content: flex-end; padding-top: var(--bar); }
+  .about__img { width: calc(100% + 6vw); max-width: none; height: auto; max-height: calc(100svh - var(--bar)); object-fit: contain; object-position: 100% 50%; }
+}
+
+.about__more { background: var(--paper); padding: 10svh clamp(1.4rem, 5vw, 4rem) 12svh; }
+.about__more-in { max-width: 36rem; margin: 0 auto; }
+.about__more h2 { font-family: 'Cormorant SC', serif; font-weight: 500; letter-spacing: .08em; font-size: 1.35em; margin: 2em 0 .5em; }
+.about__more h2:first-child { margin-top: 0; }
+.about__more ul { list-style: none; display: grid; gap: .65em; }
+.about__more li { padding-left: 1.3em; position: relative; }
+.about__more li::before { content: ''; position: absolute; left: 0; top: .72em; width: .55em; height: 1px; background: var(--clay); }
+.about__muted { opacity: .65; font-style: italic; }
+
+/* легкий наїзд на гравюру під час першого показу — лише якщо рух не вимкнено */
+@media (prefers-reduced-motion: no-preference) {
+  .about__img { animation: about-in 2.4s cubic-bezier(.2, .7, .2, 1) both; transform-origin: 70% 60%; }
+  @keyframes about-in { from { transform: scale(1.05); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+
+/* ───────── 404: «Ця стежка обривається» ───────── */
+.lost { position: relative; min-height: 100svh; overflow: hidden; display: grid; align-items: center; }
+.lost__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 75% 50%; }
+.lost__fog {
+  position: absolute; inset: -10% -20%; pointer-events: none;
+  background:
+    radial-gradient(ellipse 40% 30% at 32% 58%, rgba(236, 226, 206, .7), transparent 70%),
+    radial-gradient(ellipse 35% 25% at 68% 42%, rgba(236, 226, 206, .45), transparent 70%);
+}
+.lost__text { position: relative; padding: calc(var(--bar) + 3svh) clamp(1.4rem, 6vw, 5rem) 8svh; max-width: 38rem; }
+.lost__code { font-family: 'Cormorant SC', serif; letter-spacing: .3em; font-size: .8em; }
+.lost__h1 { font-size: clamp(2.6rem, 1.6rem + 4.2vw, 5.4rem); margin: .35em 0 .5em; }
+.lost__p { font-style: italic; font-size: 1.08em; }
+.lost .go { margin-top: 1.8em; }
+
+@media (max-aspect-ratio: 1 / 1) {
+  .lost { align-items: start; }
+  .lost__bg { object-position: 58% 50%; }
+  .lost__text { padding-top: calc(var(--bar) + 7svh); }
+  /* на телефоні текст угорі, на тумані; нижче — стежка й скелі */
+  .lost::before { content: ''; position: absolute; inset: 0 0 38% 0; z-index: 0; background: linear-gradient(rgba(230, 212, 187, .95) 62%, rgba(230, 212, 187, 0)); pointer-events: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lost__bg { animation: lost-drift 38s ease-in-out infinite alternate; transform-origin: 75% 60%; }
+  .lost__fog { animation: lost-fog 26s ease-in-out infinite alternate; }
+  @keyframes lost-drift { from { transform: scale(1.02); } to { transform: scale(1.08) translate(-1.5%, -1%); } }
+  @keyframes lost-fog { from { transform: translateX(-4%); opacity: .7; } to { transform: translateX(5%); opacity: 1; } }
+}

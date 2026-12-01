@@ -1,0 +1,494 @@
+/* ───────────── Море під Лаврою ─────────────
+   Палітра, типографіка, сцени. Статична «стаття» — за замовчуванням;
+   все, що закріплюється й рухається, живе під .fx (додається, якщо немає reduced-motion). */
+
+@import './foot.css';
+
+:root {
+  --paper: #EAE2D2;
+  --paper-d: #D6CBB5;
+  --soot: #17130F;
+  --clay: #6E5139;
+  --lamp: #E8A945;
+  --cinnabar: #B8382A;
+  --patina: #3E6B66;
+  --abyss: #0C1214;
+  --bg: #EAE2D2;
+  --base: clamp(1.2rem, 1.1rem + 0.45vw, 1.45rem);
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .05 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+/* системний скролбар ховаємо — глибину показує власна шкала праворуч */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+body {
+  margin: 0;
+  font-family: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+  font-weight: 500;
+  font-size: var(--base);
+  line-height: 1.55;
+  color: var(--soot);
+  background: var(--bg);
+  overflow-x: hidden;
+  font-kerning: normal;
+  hanging-punctuation: first;
+  text-wrap: pretty;
+}
+.fx [data-tone="dark"] { color: var(--paper); }
+img { display: block; max-width: 100%; }
+.missing { visibility: hidden; }
+em { font-style: italic; }
+h1, h2, p, figure { margin: 0; }
+
+/* ───────── наскрізні шари ───────── */
+.grain, .vignette { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+.grain { background-image: var(--noise); opacity: .16; z-index: 41; }
+.vignette { background: radial-gradient(ellipse 80% 70% at 50% 50%, transparent 52%, rgba(10, 7, 4, .6)); opacity: 0; }
+html:not(.fx) .grain, html:not(.fx) .vignette, html:not(.fx) .gauge { display: none; }
+
+.gauge {
+  position: fixed; right: max(9px, env(safe-area-inset-right)); top: 13svh; height: 74svh; width: 9px;
+  z-index: 42; pointer-events: none; mix-blend-mode: difference; opacity: 0;
+}
+.gauge__rope {
+  position: absolute; left: 4px; top: 0; width: 1px; height: 100%; background: #fff; opacity: .55;
+}
+.gauge__rope::before {
+  content: ''; position: absolute; left: -3px; top: 0; width: 7px; height: 100%;
+  background: repeating-linear-gradient(to bottom, #fff 0 1px, transparent 1px 7.4svh); opacity: .7;
+}
+.gauge__lot {
+  position: absolute; left: 0; top: 0; width: 9px; height: 13px; background: #fff;
+  border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%; will-change: transform;
+}
+
+/* ───────── типографіка ───────── */
+.chapter { display: flex; flex-direction: column; align-items: center; text-align: center; font-weight: 500; }
+.chapter__n {
+  font-family: 'Cormorant SC', serif; font-size: 1rem; letter-spacing: .42em; padding-left: .42em; opacity: .75;
+}
+.chapter__n::after {
+  content: ''; display: block; width: 1px; height: 2.6rem; margin: .7rem auto .8rem; background: currentColor; opacity: .5;
+}
+.chapter__t {
+  font-family: 'Cormorant SC', serif; font-size: clamp(2.7rem, 12vw, 5.2rem); letter-spacing: .08em; line-height: 1; padding-left: .08em;
+}
+.chapter--flow { margin: 0 auto; padding: 14svh 1.4rem 4svh; }
+
+.line {
+  max-width: 34em; margin: 0 auto; padding: 8svh 1.4rem;
+}
+.line--lead {
+  font-size: clamp(2rem, 7.4vw, 3.6rem); line-height: 1.12; font-weight: 500; padding-block: 24svh 6svh;
+}
+.line--voice { font-style: italic; font-size: 1.12em; padding-bottom: 14svh; }
+.beat__p + .beat__p { margin-top: .9em; }
+.beat__p .big, .big { font-size: 1.5em; line-height: 1.12; display: block; margin-bottom: .25em; }
+.beat__p--huge { font-family: 'Cormorant SC', serif; font-size: clamp(2.6rem, 11vw, 5.5rem); letter-spacing: .06em; text-align: center; line-height: 1.02; }
+.beat__p--big { font-size: clamp(1.6rem, 5.8vw, 2.5rem); line-height: 1.22; }
+.beat__p--sub { margin-top: 2.2rem; font-style: italic; }
+.cinnabar { color: var(--cinnabar); font-style: italic; font-size: 1.3em; }
+.fx [data-tone="dark"] .cinnabar { color: #D9503E; }
+
+/* ───────── S0 · титул ───────── */
+.hero { position: relative; height: 100svh; min-height: 560px; overflow: hidden; }
+.hero__art { position: absolute; inset: 0; }
+.hero__img {
+  width: 100%; height: 100%; object-fit: cover; object-position: 70% 70%; transform-origin: 50% 100%;
+  will-change: transform;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 78%, transparent 100%);
+}
+.hero__title { position: absolute; left: 0; right: 0; top: 13svh; text-align: center; padding: 0 1rem; will-change: transform; }
+.hero__h1 {
+  font-family: 'Cormorant SC', serif; font-weight: 500; font-size: clamp(3rem, 14.5vw, 8.4rem);
+  line-height: .94; letter-spacing: .05em; padding-left: .05em; color: var(--soot);
+}
+.hero__sub {
+  margin-top: 1.6rem; font-family: 'Cormorant SC', serif; letter-spacing: .38em; padding-left: .38em; font-size: 1.05rem; opacity: .8;
+}
+.hero__hint {
+  position: absolute; left: 0; right: 0; bottom: calc(15svh + 1rem); text-align: center; font-style: italic;
+  font-size: .95rem; letter-spacing: .1em; opacity: .65;
+}
+.hero__line {
+  position: absolute; left: 50%; bottom: 0; width: 1px; height: 15svh; background: linear-gradient(var(--soot), transparent);
+  transform-origin: 50% 0; animation: drip-line 4.4s ease-in-out infinite;
+}
+@keyframes drip-line { 0% { transform: scaleY(.15); opacity: .3 } 55% { transform: scaleY(1); opacity: 1 } 100% { transform: scaleY(1); opacity: 0 } }
+
+/* ───────── S1 · пролог ───────── */
+.prologue { padding-bottom: 2svh; }
+.prologue .line--lead { padding-block: 10svh 1.5svh; }
+.prologue .line { padding-block: 1.5svh; }
+
+/* ───────── закріплені сцени (fx) ───────── */
+.fx .pin { position: relative; height: calc(var(--len) * 1svh); }
+.fx .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--bg); }
+.fx .l { max-width: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+.fx .night, .fx .shade { position: absolute; inset: 0; pointer-events: none; }
+.fx .beat {
+  position: absolute; inset: 0; display: flex; align-items: flex-start; padding: calc(env(safe-area-inset-top) + 9svh) 0 9svh;
+  pointer-events: none; will-change: transform, opacity;
+}
+.fx:not(.ready) .stage .beat { opacity: 0; }
+.fx .beat.m { align-items: center; padding-block: 6svh; }
+.fx .beat.b { align-items: flex-end; padding-bottom: 11svh; }
+.beat__in { position: relative; width: 100%; max-width: 34em; margin-inline: auto; padding-inline: max(1.5rem, env(safe-area-inset-left)) max(1.9rem, env(safe-area-inset-right)); }
+/* Підкладка під текст на темних сценах: щільна під рядками й ширша за текст — інакше по краях абзацу (де еліпс уже
+   прозорий) світлий камінь або глина просвічують крізь літери кольору паперу. */
+.fx [data-tone="dark"] .beat__in::before {
+  content: ''; position: absolute; inset: -2.4rem -1.4rem; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse closest-side, rgba(6, 9, 10, .76), rgba(6, 9, 10, .58) 50%, rgba(6, 9, 10, .22) 80%, transparent 100%);
+}
+.fx [data-tone="dark"] .beat--head .beat__in::before { content: none; }
+.fx [data-tone="dark"] .beat__p {
+  text-shadow: 0 0 2px rgba(0, 0, 0, .9), 0 1px 3px rgba(0, 0, 0, .9), 0 0 14px rgba(0, 0, 0, .75), 0 0 34px rgba(0, 0, 0, .55);
+}
+.fx .beat--head .beat__in { text-align: center; }
+@media (min-width: 900px) {
+  .fx .beat:not(.beat--head):not(.beat--fall):not(.beat--bell) .beat__in { margin-left: 8vw; margin-right: auto; max-width: 27em; padding-inline: 0; }
+  .fx .beat--bell .beat__in, .fx .beat--fall .beat__in { max-width: 26em; text-align: center; }
+}
+
+/* fallback-вигляд сцен (без .fx): картинки й текст по черзі */
+html:not(.fx) .stage { padding: 4rem 0 2rem; }
+html:not(.fx) .stage > img, html:not(.fx) .pan { max-width: 36rem; width: calc(100% - 2.8rem); height: auto; margin: 1.4rem auto; }
+html:not(.fx) .pan__img { width: 100%; height: auto; }
+html:not(.fx) .beat { padding: 1.2rem 0; }
+html:not(.fx) .night, html:not(.fx) .shade, html:not(.fx) .glow, html:not(.fx) .fog, html:not(.fx) .rings, html:not(.fx) .bell,
+html:not(.fx) .drip, html:not(.fx) .halo, html:not(.fx) .spark, html:not(.fx) .pad, html:not(.fx) .edge, html:not(.fx) .waves, html:not(.fx) .vig, html:not(.fx) .crack,
+html:not(.fx) .route, html:not(.fx) .wall__void, html:not(.fx) .strikebox--fx, html:not(.fx) .frame, html:not(.fx) .waves,
+html:not(.fx) .wall--r, html:not(.fx) .silence__ghost, html:not(.fx) .drop, html:not(.fx) .finds__tex, html:not(.fx) .pan--up { display: none; }
+html:not(.fx) .beat--head { padding-top: 3rem; }
+html:not(.fx) .strikebox { position: relative; top: auto; left: auto; height: auto; transform: none; max-width: 36rem; width: calc(100% - 2.8rem); margin: 1.4rem auto; }
+html:not(.fx) .strikebox img { width: 100%; height: auto; }
+html:not(.fx) .mul, html:not(.fx) .neg { mix-blend-mode: multiply; }
+html:not(.fx) .whisper { padding: .8rem 1.5rem; max-width: 34em; margin: 0 auto; font-style: italic; }
+html:not(.fx) .silence, html:not(.fx) .last { padding: 5rem 1.5rem; }
+html:not(.fx) .silence__line, html:not(.fx) .last__line { max-width: 20em; margin: 0 auto; }
+
+/* ───────── S1 · спуск ───────── */
+.pin--descent { --pw: max(100vw, 78svh); }
+.fx .pan { position: absolute; top: 0; left: 50%; width: var(--pw); margin-left: calc(var(--pw) / -2); will-change: transform; }
+.pan__img {
+  width: 100%; height: auto; transform-origin: 50% 100%; will-change: transform;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 7%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 7%);
+}
+.pin--vault { --pw: max(100vw, 78svh); }
+.pin--vault .pan__img { -webkit-mask-image: none; mask-image: none; }
+.shade--descent { background: linear-gradient(to bottom, rgba(23, 16, 10, .72), rgba(6, 9, 10, .5)); opacity: 0; }
+.beat--paper .beat__in { color: var(--soot); }
+.beat--paper { padding-top: 12svh !important; }
+
+/* ───────── S2 · печери ───────── */
+.pin--caves .far { filter: sepia(.35) contrast(1.05); }
+.fx .monks, .fx .monklamps { inset: auto auto 9% 50%; width: min(100vw, 100svh); height: auto; aspect-ratio: 3 / 2; margin-left: calc(min(100vw, 100svh) / -2); object-fit: contain; transform-origin: 50% 70%; }
+.fx .frame { transform-origin: 50% 46%; }
+.mul { mix-blend-mode: multiply; }
+.neg { mix-blend-mode: screen; }
+.fx .neg { filter: invert(1) sepia(.28) brightness(.96); }
+.night--caves { background: radial-gradient(ellipse 80% 60% at 50% 58%, rgba(10, 6, 3, .1), rgba(8, 5, 3, .86) 85%), rgba(18, 11, 6, .58); }
+.glow { position: absolute; pointer-events: none; mix-blend-mode: screen; will-change: transform, opacity; }
+.glow--caves {
+  left: 50%; top: 68%; width: 130vmin; height: 130vmin; margin: -65vmin 0 0 -65vmin;
+  background: radial-gradient(circle closest-side, rgba(232, 169, 69, .62), rgba(232, 169, 69, .2) 44%, transparent 100%);
+}
+.silence { position: relative; min-height: 130svh; display: grid; place-items: center; overflow: hidden; padding: 0 1.4rem; }
+.silence__ghost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .16; filter: invert(1); will-change: transform; }
+.silence__line { position: relative; font-style: italic; font-size: clamp(2.1rem, 8.4vw, 4.6rem); line-height: 1.12; text-align: center; max-width: 11em; will-change: transform, opacity; }
+
+/* ───────── S3 · гул ───────── */
+.pin--hum .earbox { transform-origin: 62% 40%; }
+.night--hum { background: linear-gradient(to bottom, rgba(6, 9, 10, .72), rgba(6, 9, 10, .16) 38%, rgba(6, 9, 10, .08) 64%, rgba(6, 9, 10, .22)); }
+.rings { position: absolute; left: 50%; bottom: -36%; width: max(120vw, 110svh); transform: translateX(-50%); pointer-events: none; overflow: visible; }
+.ring {
+  fill: none; stroke: var(--paper); stroke-width: 1.4; stroke-dasharray: 110 9 34 14 60 7; opacity: 0;
+  transform-origin: center; transform-box: fill-box; animation: ring 7s linear infinite; mix-blend-mode: screen;
+}
+.ring:nth-child(1) { animation-delay: 0s; } .ring:nth-child(2) { animation-delay: -1.4s; } .ring:nth-child(3) { animation-delay: -2.8s; }
+.ring:nth-child(4) { animation-delay: -4.2s; } .ring:nth-child(5) { animation-delay: -5.6s; }
+@keyframes ring { 0% { transform: scale(.06); opacity: 0 } 10% { opacity: .55 } 100% { transform: scale(1); opacity: 0 } }
+.wv { display: inline-block; will-change: transform; }
+.drop {
+  position: absolute; left: .85rem; top: 15svh; width: 9px; height: 14px; background: var(--paper); opacity: 0;
+  border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%; transform-origin: 50% 0; box-shadow: 0 0 8px rgba(234, 226, 210, .5);
+}
+@media (min-width: 900px) { .drop { left: 7vw; } }
+
+/* ───────── S4 · знахідки ───────── */
+.finds { position: relative; padding-bottom: 22svh; overflow: hidden; }
+.finds > * { position: relative; }
+.finds__tex {
+  position: absolute !important; inset: 0; pointer-events: none;
+  background:
+    var(--noise),
+    radial-gradient(ellipse 60% 14% at 15% 12%, rgba(0, 0, 0, .22), transparent 70%),
+    radial-gradient(ellipse 50% 12% at 85% 34%, rgba(255, 220, 170, .08), transparent 70%),
+    radial-gradient(ellipse 70% 16% at 30% 58%, rgba(0, 0, 0, .2), transparent 70%),
+    radial-gradient(ellipse 60% 14% at 80% 80%, rgba(0, 0, 0, .22), transparent 70%);
+  opacity: .9;
+}
+.finds .chapter--flow { padding-top: 10svh; padding-bottom: 2svh; }
+.finds .line { padding-block: 3svh; }
+.finds .line--voice { padding-bottom: 8svh; }
+/* Знахідки — вирізки з прозорим тлом (art/*-cut.png): предмети лежать просто в темряві, без паперових підкладок.
+   Під кожним — тепла пляма лампадки (людське світло); проявляються маскою згори вниз — ніби їх відкопують. */
+.finds__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; align-items: start; max-width: 42rem; margin: 2svh auto 0; padding-inline: 1rem; }
+.find { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: .4rem; margin: 0 auto; padding-inline: 1.4rem; max-width: 62rem; }
+.finds__pair .find { padding-inline: 0; }
+.finds__pair .find--r { margin-top: 7svh; }
+.finds__pair figcaption { font-size: .9em; text-align: center; width: 100%; }
+.find figcaption { font-style: italic; max-width: 24em; font-size: 1.04em; }
+.find__art { position: relative; width: min(80vw, 420px); aspect-ratio: 1; will-change: transform; }
+.finds__pair .find__art { width: 108%; margin-inline: -4%; }
+.find--eye { margin-block: 4svh 2svh; }
+.find--eye .find__art { width: min(90vw, 500px); }
+.find--eye figcaption { max-width: 28em; text-align: center; }
+.find__glow {
+  position: absolute; inset: -6%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(232, 169, 69, .24), rgba(232, 169, 69, .09) 50%, transparent 100%);
+}
+.find__img {
+  --r: 118; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--r) * 1% - 18%), transparent calc(var(--r) * 1%));
+  mask-image: linear-gradient(to bottom, #000 calc(var(--r) * 1% - 18%), transparent calc(var(--r) * 1%));
+}
+.find__img--eye { transform-origin: 50% 50%; }
+@media (min-width: 900px) {
+  .finds__pair { gap: 2rem; max-width: 48rem; }
+}
+
+/* ───────── S5 · шепіт ───────── */
+.night--map { background: radial-gradient(ellipse 90% 70% at 50% 50%, rgba(10, 12, 12, .2), rgba(8, 10, 10, .78)), rgba(12, 18, 20, .22); }
+.fx .whisper {
+  position: absolute; top: 0; left: var(--x); width: var(--w); max-width: 28em; font-size: calc(var(--base) * var(--fs));
+  line-height: 1.3; opacity: 0; will-change: transform, opacity; pointer-events: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 24px rgba(0, 0, 0, .8);
+}
+.pin--whisper .beat--head .beat__p--sub { font-size: 1.05em; }
+
+/* ───────── S6 · стіна ───────── */
+.wall__void {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 55% 45% at 50% 55%, rgba(62, 107, 102, .38), transparent 75%), #050808;
+}
+.fx .wall { object-position: 50% 50%; opacity: 0; transform-origin: 50% 50%; }
+.fx .wall--l { clip-path: polygon(0 0, 52% 0, 47% 14%, 55% 30%, 46% 48%, 54% 66%, 48% 82%, 52% 100%, 0 100%); }
+.fx .wall--r { clip-path: polygon(52% 0, 100% 0, 100% 100%, 52% 100%, 48% 82%, 54% 66%, 46% 48%, 55% 30%, 47% 14%); }
+.crack { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.crack polyline { fill: none; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; vector-effect: non-scaling-stroke; }
+.crack__line { stroke: var(--lamp); stroke-width: 1.6; }
+.crack__glow { stroke: rgba(232, 169, 69, .45); stroke-width: 9; filter: blur(4px); }
+.strikebox { position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 2 / 3; transform: translateX(-50%); pointer-events: none; }
+.strikebox--fx { z-index: 2; }
+.fx .strike { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; will-change: transform, opacity; }
+.fx .strikepaper { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, #d9cfba, #bcae92); }
+.night--wall { background: radial-gradient(ellipse 80% 70% at 50% 50%, rgba(8, 6, 4, .1), rgba(6, 5, 4, .8) 90%), rgba(14, 10, 6, .5); }
+.flame {
+  position: absolute; left: 68%; top: 21%; width: 34%; aspect-ratio: 1; margin: -17% 0 0 -17%; mix-blend-mode: screen;
+  background: radial-gradient(circle closest-side, rgba(244, 188, 92, .95), rgba(232, 169, 69, .5) 38%, transparent 100%);
+  transform-origin: 20% 80%; will-change: transform, opacity;
+}
+
+/* ───────── S7 · море ───────── */
+.fog { position: absolute; pointer-events: none; mix-blend-mode: screen; will-change: transform; }
+.fog--a { left: -30%; top: 22%; width: 160%; height: 42%; background: radial-gradient(ellipse closest-side, rgba(88, 132, 126, .36), transparent); animation: fog-a 38s ease-in-out infinite alternate; }
+.fog--b { left: -30%; top: 46%; width: 160%; height: 36%; background: radial-gradient(ellipse closest-side, rgba(120, 150, 144, .28), transparent); animation: fog-b 52s ease-in-out infinite alternate; }
+.fog--c { left: -30%; bottom: 4%; width: 160%; height: 34%; background: radial-gradient(ellipse closest-side, rgba(70, 105, 100, .32), transparent); animation: fog-a 61s ease-in-out infinite alternate-reverse; }
+@keyframes fog-a { from { transform: translate3d(-9%, 0, 0) } to { transform: translate3d(9%, 0, 0) } }
+@keyframes fog-b { from { transform: translate3d(8%, 0, 0) } to { transform: translate3d(-8%, 0, 0) } }
+.drip {
+  position: absolute; top: 0; left: var(--x); width: 1.5px; height: 36px; opacity: 0; pointer-events: none;
+  background: linear-gradient(transparent, rgba(205, 225, 220, .8)); animation: drip var(--t) linear var(--d) infinite;
+}
+@keyframes drip { 0% { transform: translateY(-12svh); opacity: 0 } 6% { opacity: .9 } 82% { transform: translateY(74svh); opacity: .85 } 100% { transform: translateY(78svh); opacity: 0 } }
+
+/* ───────── S8 · склепіння ───────── */
+/* легке небо над містом угорі розрізу — контраст після темряви */
+.pan-sky {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color; opacity: 0;
+  background: linear-gradient(to bottom, rgba(140, 178, 205, .75) 0%, rgba(140, 178, 205, .5) 3.5%, rgba(140, 178, 205, 0) 9%);
+}
+html:not(.fx) .pan-sky { opacity: 1; }
+html:not(.fx) .farlamps { display: none; }
+.shade--vault { background: linear-gradient(to bottom, rgba(10, 8, 6, .55), rgba(6, 9, 10, .9)); opacity: .9; }
+.bell { position: absolute; left: 50%; top: 14%; width: max(90vw, 70svh); transform: translateX(-50%); pointer-events: none; overflow: visible; }
+.bell__r { fill: none; stroke: var(--lamp); stroke-width: 1.6; stroke-dasharray: 80 12 30 10; opacity: 0; transform-origin: center; transform-box: fill-box; will-change: transform, opacity; }
+/* рядок про дзвін — коли камера вже вийшла нагору (світла земля, небо, тло йде до паперу): темний текст на паперовій підкладці */
+.fx [data-tone="dark"] .beat--light .beat__in { color: var(--soot); }
+.fx [data-tone="dark"] .beat--light .beat__in::before {
+  inset: -3rem -2.4rem;
+  background: radial-gradient(ellipse closest-side, rgba(234, 226, 210, .9), rgba(234, 226, 210, .7) 50%, rgba(234, 226, 210, .28) 80%, transparent 100%);
+}
+.fx [data-tone="dark"] .beat--light .beat__p { text-shadow: 0 0 2px rgba(234, 226, 210, .9), 0 0 16px rgba(234, 226, 210, .75); }
+/* склепіння світлішає до паперу — тут підкладка найщільніша */
+.beat--scrim .beat__in::before { inset: -3rem -2.4rem !important; background: radial-gradient(ellipse closest-side, rgba(6, 9, 10, .88), rgba(6, 9, 10, .7) 50%, rgba(6, 9, 10, .3) 80%, transparent 100%) !important; }
+
+/* ───────── S9 · тиша ───────── */
+.quiet { text-align: center; padding-bottom: 10svh; }
+.bricks { display: grid; justify-items: center; margin: 6svh 0 4svh; }
+/* рамка під зображення: тримає абсолютне <img> усередині (без неї цегла «вилітала» на початок сторінки) */
+.slab { position: relative; aspect-ratio: 1; overflow: hidden; }
+.slab--bricks { width: min(78vw, 380px); box-shadow: 0 16px 34px -10px rgba(23, 19, 15, .5), inset 0 0 0 1px rgba(23, 19, 15, .16); }
+.bricks__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: clip-path; }
+.quiet .line { text-align: left; }
+.pin--listen .listenbox { transform-origin: 56% 62%; }
+.vig {
+  position: absolute; left: 56%; top: 62%; width: 240vmax; height: 240vmax; margin: -120vmax 0 0 -120vmax; pointer-events: none; will-change: transform;
+  background: radial-gradient(circle closest-side, transparent 0 30%, rgba(4, 6, 7, .7) 40%, #040607 52%);
+}
+.last { min-height: 100svh; display: grid; place-items: center; padding: 16svh 1.5rem; }
+.last__line { max-width: 17em; font-style: italic; font-size: clamp(1.9rem, 6.6vw, 3.2rem); line-height: 1.22; text-align: center; }
+.colophon { padding: 12svh 1.5rem 14svh; text-align: center; font-size: .92em; }
+.colophon p { max-width: 30em; margin: 0 auto; opacity: .7; }
+.colophon__nav { margin-top: 3.4rem; display: grid; justify-items: center; gap: 1.4rem; }
+.colophon__all {
+  display: inline-block; padding: .7em 1.6em .75em; border: 1px solid rgba(232, 169, 69, .7); border-radius: 999px;
+  font-family: 'Cormorant SC', serif; letter-spacing: .18em; font-size: .9em; text-decoration: none; color: inherit;
+  background: rgba(232, 169, 69, .08); transition: background .3s, color .3s, border-color .3s;
+}
+.colophon__all:hover, .colophon__all:focus-visible { background: var(--lamp); border-color: var(--lamp); color: var(--soot); outline: none; }
+.colophon .colophon__next { font-family: 'Cormorant SC', serif; letter-spacing: .14em; font-size: .8em; opacity: .7; }
+
+/* ───────── навігація сайту ───────── */
+.topbar {
+  position: fixed; inset: 0 0 auto 0; height: 52px; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(1rem, 3vw, 2.4rem);
+  color: var(--soot); font-family: 'Cormorant SC', serif; letter-spacing: .12em; font-size: calc(var(--base) * .64);
+  transition: transform .45s cubic-bezier(.2, .7, .2, 1), color .4s;
+}
+.topbar::before, .topbar::after { content: ''; position: absolute; inset: 0 0 -70% 0; z-index: -1; pointer-events: none; transition: opacity .4s; }
+.topbar::before { background: linear-gradient(rgba(234, 226, 210, .94), rgba(234, 226, 210, .7) 50%, rgba(234, 226, 210, 0)); }
+.topbar::after { background: linear-gradient(rgba(12, 18, 20, .88), rgba(12, 18, 20, .55) 50%, rgba(12, 18, 20, 0)); opacity: 0; }
+.bg-dark .topbar { color: var(--paper); }
+.bg-dark .topbar::before { opacity: 0; }
+.bg-dark .topbar::after { opacity: 1; }
+.topbar.is-hidden { transform: translateY(-110%); }
+.topbar a { color: inherit; text-decoration: none; }
+.topbar a:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+.topbar__brand span { opacity: .78; }
+.topbar__link { border-bottom: 1px solid currentColor; padding-bottom: 1px; }
+.topbar__nav { display: flex; gap: clamp(1rem, 2.4vw, 2rem); align-items: center; }
+@media (max-width: 420px) { .topbar__brand span { display: none; } }
+html:not(.fx) .topbar { position: absolute; }
+
+/* ───────── стани ───────── */
+.pin:not(.on) .ring, .pin:not(.on) .drip, .pin:not(.on) .fog { animation-play-state: paused; }
+.hero__line { animation-play-state: running; }
+.fx .reveal { will-change: transform, opacity; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+.night--sea { background: linear-gradient(to bottom, rgba(5, 8, 9, .86), rgba(5, 8, 9, .5) 30%, transparent 52%); }
+.pin--sea .beat__in::before { background: radial-gradient(ellipse closest-side, rgba(4, 7, 8, .82), rgba(4, 7, 8, .35) 55%, transparent 100%) !important; }
+
+/* ───────── тайли (дзеркальне продовження на широких екранах) ───────── */
+.fx .tilebox { position: absolute; inset: 0; display: flex; justify-content: center; will-change: transform; }
+.fx .tilebox img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; max-width: none; }
+.tilebox img.m { display: none; }
+html:not(.fx) .tilebox { max-width: 36rem; width: calc(100% - 2.8rem); margin: 1.4rem auto; }
+html:not(.fx) .tilebox img { width: 100%; height: auto; }
+html:not(.fx) .mapbox { max-width: 36rem; width: calc(100% - 2.8rem); margin: 1.4rem auto; }
+html:not(.fx) .mapbox .map { width: 100%; height: auto; }
+/* статична стаття: галера й чернець на скелі — звичайні ілюстрації в потоці, а не на весь екран */
+html:not(.fx) .galleybox, html:not(.fx) .ledgebox { position: relative; max-width: 24rem; width: calc(100% - 2.8rem); margin: 1.4rem auto; }
+html:not(.fx) .galleybox img, html:not(.fx) .ledgebox img { width: 100%; height: auto; }
+.abyssbox { transform-origin: 50% 62%; }
+.far-box { transform-origin: 50% 52%; }
+
+/* ───────── S5 · мапа й русло ───────── */
+.pin--whisper { --mw: max(100vw, 150svh); }
+.fx .mapbox { position: absolute; top: 50%; left: 50%; width: var(--mw); height: calc(var(--mw) * 2 / 3); margin: calc(var(--mw) / -3) 0 0 calc(var(--mw) / -2); will-change: transform; }
+.fx .mapbox .map { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; opacity: .72; }
+.route { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.route__reveal { fill: none; stroke: #fff; stroke-width: 5; stroke-dasharray: 1; stroke-dashoffset: 1; stroke-linecap: round; }
+.route__line { fill: none; stroke: rgba(232, 169, 69, .85); stroke-width: .2; stroke-dasharray: .9 .7; stroke-linecap: round; }
+.route__dot { fill: #F2C57A; opacity: 0; }
+
+/* ───────── S7 · композиція: галера праворуч, чернець ліворуч-внизу ───────── */
+.fx .galleybox { position: absolute; right: -4svh; top: 30%; height: 36svh; aspect-ratio: 2 / 3; }
+.fx .galleybox .galley { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; will-change: transform; }
+.pad { position: absolute; pointer-events: none; mix-blend-mode: screen; will-change: opacity, transform; }
+.pad--galley { inset: -30% -55% -22% -60%; background: radial-gradient(ellipse closest-side, rgba(158, 186, 180, .66), rgba(120, 150, 146, .3) 56%, transparent 100%); }
+.spark {
+  position: absolute; left: 64%; top: 46%; width: 34%; aspect-ratio: 1; margin: -17% 0 0 -17%; pointer-events: none;
+  background: radial-gradient(circle closest-side, rgba(217, 80, 62, .9), rgba(184, 56, 42, .35) 46%, transparent 100%); mix-blend-mode: screen; opacity: 0; will-change: transform, opacity;
+}
+.fx .ledgebox { position: absolute; left: 2%; bottom: 8%; height: 34svh; aspect-ratio: 2 / 3; }
+.pad--ledge { inset: -34% -80% -8% -80%; background: radial-gradient(ellipse closest-side, rgba(200, 182, 140, .52), rgba(150, 162, 152, .24) 56%, transparent 100%); }
+.fx .halo {
+  position: absolute; left: 66%; top: 12%; width: 160%; aspect-ratio: 1; margin: -80% 0 0 -80%; pointer-events: none;
+  background: radial-gradient(circle closest-side, rgba(232, 169, 69, .6), rgba(232, 169, 69, .18) 46%, transparent 100%); mix-blend-mode: screen; will-change: transform, opacity;
+}
+.fx .ledgebox .ledge { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; transform-origin: 50% 100%; will-change: transform; }
+.fx .waves { position: absolute; left: -12%; bottom: min(-2%, calc(20svh - max(17svh, calc(124vw / 1.5 * 0.42)))); width: 124%; height: max(17svh, calc(124vw / 1.5 * 0.42)); max-width: none; object-fit: cover; object-position: 50% 100%; will-change: transform; }
+.pin--sea .beat { padding-top: calc(env(safe-area-inset-top) + 6svh); }
+@media (min-aspect-ratio: 1/1) {
+  .fx .galleybox { right: 4vw; top: 10%; height: 74svh; }
+  .fx .ledgebox { left: 8vw; bottom: 10%; height: 40svh; }
+  /* високі портрети — панель на всю висоту з розмитими краями, текст з іншого боку */
+  .fx .ear, .fx .listen {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 24%, #000 76%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 24%, #000 76%, transparent);
+  }
+  .pin--listen .vig { left: calc(100% - 7vw - 29svh); }
+}
+
+/* ───────── м'які межі між секціями ───────── */
+.edge { position: absolute; left: 0; right: 0; height: calc(26svh + 2px); pointer-events: none; z-index: 1; }
+.edge--t { top: -1px; background: linear-gradient(to bottom, var(--bg), transparent); }
+.edge--b { bottom: -1px; background: linear-gradient(to top, var(--bg), transparent); }
+.fx .beat { z-index: 2; }
+
+/* ───────── колір: тепле (людське) і холодне (море) ───────── */
+.imgbox { position: absolute; will-change: transform; }
+.fx .imgbox > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+html:not(.fx) .imgbox { position: relative; max-width: 36rem; width: calc(100% - 2.8rem); margin: 1.4rem auto; }
+html:not(.fx) .imgbox > img { width: 100%; height: auto; }
+.pan, .tilebox { position: relative; }
+.fx .pan, .fx .tilebox { position: absolute; }
+
+.lg { position: absolute; left: var(--x); top: var(--y); width: var(--s); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; opacity: .9; }
+.lg--core { mix-blend-mode: color-dodge; background: radial-gradient(circle, rgba(232, 169, 69, .95) 0%, rgba(232, 169, 69, .45) 35%, rgba(232, 169, 69, 0) 70%); }
+.lg--halo { mix-blend-mode: soft-light; background: radial-gradient(circle, rgba(232, 140, 40, .95) 0%, rgba(232, 140, 40, 0) 70%); }
+.lg--wash { mix-blend-mode: screen; background: radial-gradient(circle, rgba(232, 169, 69, .3) 0%, rgba(232, 169, 69, 0) 70%); }
+html:not(.fx) .lg--wash { display: none; }
+
+/* море: тонка синьо-зелена тінь (color) + ледь помітний мерехтливий soft-light, лише по воді */
+.sea-tint, .sea-shimmer {
+  position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  -webkit-mask-image: linear-gradient(to bottom, transparent var(--m0, 33%), #000 var(--m1, 47%));
+  mask-image: linear-gradient(to bottom, transparent var(--m0, 33%), #000 var(--m1, 47%));
+}
+.sea-tint { mix-blend-mode: color; background: #22535A; }
+.sea-shimmer {
+  mix-blend-mode: soft-light; opacity: .55; will-change: transform;
+  background:
+    radial-gradient(60% 18% at 30% 60%, rgba(60, 122, 128, .7), transparent 70%),
+    radial-gradient(50% 14% at 72% 74%, rgba(60, 122, 128, .6), transparent 70%),
+    radial-gradient(70% 20% at 45% 90%, rgba(45, 100, 106, .6), transparent 70%);
+}
+.sea--pan { --m0: 60%; --m1: 69%; }
+.sea-shimmer.sea--pan {
+  background:
+    radial-gradient(60% 6% at 30% 76%, rgba(60, 122, 128, .7), transparent 70%),
+    radial-gradient(50% 5% at 72% 86%, rgba(60, 122, 128, .6), transparent 70%),
+    radial-gradient(70% 6% at 45% 95%, rgba(45, 100, 106, .6), transparent 70%);
+}
+.fx .sea-tint, .fx .sea-shimmer { opacity: 0; }
+
+.monklamps { position: absolute; pointer-events: none; will-change: transform; }
+/* світло лампадки над ченцями — м'якше, ніж для дальніх вогнів: туш фігур не має вигорати */
+.monklamps .lg--wash { background: radial-gradient(circle, rgba(232, 169, 69, .2) 0%, rgba(232, 169, 69, 0) 70%); }
+.monklamps .lg--halo { background: radial-gradient(circle, rgba(232, 140, 40, .6) 0%, rgba(232, 140, 40, 0) 70%); }
+html:not(.fx) .monklamps { display: none; }
+
+/* лампи печери: обгортка розміром зі сцену масштабується разом з тунелем (той самий transform-origin),
+   а внутрішня коробка повторює cover-геометрію зображення */
+.farlamps-stage { position: absolute; inset: 0; pointer-events: none; transform-origin: 50% 52%; will-change: transform; }
+html:not(.fx) .farlamps-stage { display: none; }

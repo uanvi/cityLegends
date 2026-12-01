@@ -1,0 +1,40 @@
+/* ───────── футер сайту: однаковий на всіх сторінках (головна, «Про проєкт», історії) ─────────
+   Імпортується з base.css і зі style.css історій. Токени мають запасні значення — у історій свій набір. */
+/* Ліворуч — назва, підзаголовок і ©; праворуч — посилання; згори — тонка лінія в межах полів.
+   page-footer (земля з руїною муру, прозоре тло) — лише фон: притиснутий праворуч донизу, на всю висоту футера,
+   знебарвлений і приглушений, лівий край тоне в темряві. */
+.foot { position: relative; overflow: hidden; isolation: isolate; background: var(--abyss, #0C1214); color: var(--parch, #E6D4BB); }
+.foot a { color: inherit; } /* у стилях історій немає загального правила для посилань */
+.foot p { margin: 0; }
+/* легкий туман над землею */
+.foot::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 22% 45% at 52% 92%, rgba(230, 212, 187, .06), transparent 70%),
+    radial-gradient(ellipse 18% 35% at 72% 60%, rgba(230, 212, 187, .045), transparent 70%);
+}
+.foot__art {
+  position: absolute; z-index: -1; right: 0; bottom: 0; width: auto; height: 100%; max-width: 75%;
+  object-fit: contain; object-position: 100% 100%; pointer-events: none; user-select: none;
+  filter: grayscale(.85) sepia(.2) brightness(.42) contrast(1.05);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 30%);
+  mask-image: linear-gradient(to right, transparent, #000 30%);
+}
+.foot__in {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 1.1rem 2rem;
+  margin: 0 clamp(1.2rem, 4vw, 3rem); padding: clamp(1.6rem, 3.2vw, 2.6rem) 0 clamp(2.6rem, 5vw, 4.4rem);
+  border-top: 1px solid rgba(230, 212, 187, .28);
+}
+.foot__brand { display: grid; gap: .3em; justify-self: start; text-decoration: none; }
+.foot__name { font-size: clamp(1.9rem, 1.4rem + 1.3vw, 2.6rem); line-height: 1; letter-spacing: .01em; }
+.foot__tag { font-family: 'Cormorant SC', serif; text-transform: uppercase; letter-spacing: .16em; font-size: calc(var(--base) * .58); opacity: .8; }
+.foot__nav { display: flex; flex-wrap: wrap; gap: .6em 1.8em; padding-top: .35em; font-size: calc(var(--base) * .9); letter-spacing: .03em; }
+.foot__nav a { text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 1px; transition: color .3s, border-color .3s; }
+.foot__nav a:hover, .foot__nav a:focus-visible { color: var(--lamp, #E8A945); }
+.foot__nav i { font-style: normal; }
+.foot__rights { grid-column: 1 / -1; font-size: calc(var(--base) * .74); opacity: .82; text-wrap: balance; }
+@media (max-width: 640px) {
+  .foot__in { grid-template-columns: 1fr; }
+  .foot__nav { padding-top: .2em; }
+  .foot__art { max-width: 100%; opacity: .8; }
+}

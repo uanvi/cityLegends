@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Хостинг віддає цю сторінку на будь-якій неіснуючій адресі (напр. /a/b/c), тож усі відносні шляхи рахуються від кореня -->
+  <base href="/">
+  <title>Ця стежка обривається · Дивопис</title>
+  <meta name="description" content="Такої сторінки на Дивописі немає.">
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#E6D4BB">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+</head>
+<body class="page">
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="bar">
+    <a class="bar__brand" href="./">Дивопис <span>· легенди українських міст</span></a>
+    <nav class="bar__nav" aria-label="Сайт">
+      <a class="bar__link" href="./#all">Усі легенди</a>
+      <a class="bar__link" href="./about.html">Про проєкт</a>
+    </nav>
+  </header>
+
+  <main class="lost">
+    <x-img n="page-404" w="1930" h="815" class="lost__bg" sizes="(max-aspect-ratio: 1/1) 240vh, 100vw" alt="" eager></x-img>
+    <i class="lost__fog" aria-hidden="true"></i>
+    <div class="lost__text">
+      <p class="lost__code">404</p>
+      <h1 class="title lost__h1">Ця стежка обривається</h1>
+      <p class="lost__p">Сторінку не знайдено.</p>
+      <a class="go" href="./#all"><span>До всіх легенд</span><i aria-hidden="true">→</i></a>
+    </div>
+  </main>
+
+  <script type="module" src="/src/page.js"></script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Назва «Дивопис» / dyvopys.com.ua — робоча (домен очікує реєстрації). Слоган і гачки — зі специфікації. -->
+  <title>Дивопис — легенди українських міст</title>
+  <meta name="description" content="Мальовані скрол-історії про легенди, що лежать під українськими містами.">
+  <meta name="theme-color" content="#E6D4BB">
+  <link rel="canonical" href="https://dyvopys.com.ua/">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <!-- Зарезервовано право на аналіз тексту й даних (TDM, ст. 4 Директиви ЄС 2019/790): тексти й ілюстрації — авторська обробка -->
+  <meta name="tdm-reservation" content="1">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta property="og:site_name" content="Дивопис">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Дивопис — легенди українських міст">
+  <meta property="og:description" content="Мальовані скрол-історії про легенди, що лежать під українськими містами.">
+  <meta property="og:url" content="https://dyvopys.com.ua/">
+  <meta property="og:image" content="https://dyvopys.com.ua/og/home.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Гравюра: брукована дорога веде до кам'яної брами в пагорбі; ліворуч місто, праворуч фортеця над мостом">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      // сцена — лише там, де браузер виконує модулі (IE і дуже старі браузери отримують звичайну сторінку)
+      if ('noModule' in HTMLScriptElement.prototype && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && location.search.indexOf('static') < 0) {
+        d.classList.add('fx');
+        // прокрутку після перезавантаження відновлює home.js (щоб не опинитися посеред анімації брами) — вимикаємо авто якомога раніше
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        // запобіжник: модуль сцени не запустився (відкрито як file://, заблоковано, помилка мережі) → звичайна сторінка, а не «застигла» сцена
+        document.addEventListener('DOMContentLoaded', function () {
+          if (!window.__scene) { d.classList.remove('fx'); if ('scrollRestoration' in history) history.scrollRestoration = 'auto'; }
+        });
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="bar">
+    <a class="bar__brand" href="./">Дивопис <span>· легенди українських міст</span></a>
+    <nav class="bar__nav" aria-label="Сайт">
+      <a class="bar__link" href="#all">Усі легенди</a>
+      <a class="bar__link" href="./about.html">Про проєкт</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ═════ Брама: панорама країни → камера крізь браму → коридор → анонс історії (далі все статичне) ═════ -->
+    <section class="gate" id="gate" aria-label="Вхід до легенд">
+      <div class="gate__stage">
+        <x-img n="g-exterior" w="1930" h="815" class="gate__still" sizes="(max-aspect-ratio: 1/1) 160vh, 100vw" alt="Гравюра: брукована дорога веде до кам'яної брами в пагорбі; ліворуч Львів, праворуч фортеця над мостом і Лавра" eager></x-img>
+        <canvas class="gate__scene" aria-hidden="true"></canvas>
+        <i class="gate__fade" aria-hidden="true"></i><!-- коридор іде в темряву → з неї виринає арка наступної легенди -->
+
+        <div class="intro">
+          <h1 class="intro__h1">Легенди <span>українських міст</span></h1>
+          <p class="intro__lead">Під кожним містом є історія, яку досі переповідають пошепки.</p>
+          <!-- прямий вхід у найновішу легенду; з кожною новою історією оновлювати разом з анонсом .feature -->
+          <a class="intro__read" href="./more-pid-lavroyu.html" data-dive><span>Читати «Море під Лаврою»</span><i aria-hidden="true">→</i></a>
+        </div>
+        <!-- тиха підказка біля брами: прокрутка й так веде крізь неї; клік (і клавіатура) запускає той самий проліт -->
+        <a class="gate__hint" href="#kyiv" data-descend><span>Гортайте, щоб увійти</span><i aria-hidden="true">↓</i></a>
+
+        <!-- анонс: у світлі ліхтаря коридору -->
+        <article class="feature" id="kyiv" aria-labelledby="kyiv-h">
+          <div class="feature__art"><i class="feature__glow" aria-hidden="true"></i><x-img n="09-find-eye-cut" w="1024" h="1024" class="feature__img" sizes="(min-width: 900px) 520px, 78vw" alt="Уламок фарбованого дерева з намальованим оком, обведеним червоним"></x-img></div>
+          <div class="feature__text">
+            <p class="feature__kicker">Нова легенда</p>
+            <p class="feature__place">Київ · XVII ст.</p>
+            <h2 class="feature__title" id="kyiv-h">Море під Лаврою</h2>
+            <p class="feature__hook">Влітку 1675-го чернець Анфім копав нову печеру під Лаврою — і почув за глиною шум моря.</p>
+            <a class="feature__cta" href="./more-pid-lavroyu.html" data-dive>Читати історію<span class="feature__time">≈ 7 хв</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ═════ Наступна легенда (статично) ═════ -->
+    <section class="beyond" aria-labelledby="beyond-h">
+      <div class="beyond__pic"><x-img n="g-beyond" w="1930" h="815" class="beyond__img" sizes="(min-width: 700px) 100vw, 230vw" alt="Погляд крізь арку проходу: кам'яний міст веде до брами фортеці над каньйоном, удалині місто"></x-img></div>
+      <div class="beyond__text">
+        <p class="feature__kicker">Наступна легенда</p>
+        <p class="feature__place">Кам'янець-Подільський · XVII ст.</p>
+        <h2 class="feature__title" id="beyond-h">На плечах</h2>
+        <p class="feature__hook">Він спізнився на п'ять хвилин: браму зачинили, за муром — його сім'я. Опівночі серед спеки з рота йде пара, а в тумані стоїть висока жінка.</p>
+        <p class="beyond__soon">Готується</p>
+      </div>
+    </section>
+
+    <!-- ═════ Каталог ═════ -->
+    <section class="all" id="all" aria-labelledby="all-h">
+      <h2 class="all__h" id="all-h">Усі легенди</h2>
+      <ul class="cards">
+        <li class="card card--live">
+          <a class="card__a" href="./more-pid-lavroyu.html" data-dive>
+            <span class="card__art"><x-img n="09-find-eye-cut" w="1024" h="1024" class="card__img" sizes="(min-width: 900px) 260px, 40vw" alt=""></x-img></span>
+            <span class="card__place">Київ · XVII ст.</span>
+            <span class="card__title">Море під Лаврою</span>
+            <span class="card__state">Читати · ≈ 7 хв <i aria-hidden="true">→</i></span>
+          </a>
+        </li>
+        <li class="card">
+          <span class="card__art"><x-img n="h-find-lantern-cut" w="1024" h="1024" class="card__img" sizes="(min-width: 900px) 260px, 40vw" alt=""></x-img></span>
+          <span class="card__place">Кам'янець-Подільський · XVII ст.</span>
+          <span class="card__title">На плечах</span>
+          <span class="card__state">Готується</span>
+        </li>
+        <li class="card">
+          <span class="card__art"><x-img n="h-find-morse-cut" w="1024" h="1024" class="card__img" sizes="(min-width: 900px) 260px, 40vw" alt=""></x-img></span>
+          <span class="card__place">Тараканівський форт · XX ст.</span>
+          <span class="card__title">Четвертий підземний рівень</span>
+          <span class="card__state">Готується</span>
+        </li>
+        <li class="card">
+          <span class="card__art"><x-img n="h-find-horseshoe-cut" w="1024" h="1024" class="card__img" sizes="(min-width: 900px) 260px, 40vw" alt=""></x-img></span>
+          <span class="card__place">Чорногора · Несамовите</span>
+          <span class="card__title">Кузня граду</span>
+          <span class="card__state">Готується</span>
+        </li>
+        <li class="card">
+          <span class="card__art"><x-img n="h-find-horn-cut" w="1024" h="1024" class="card__img" sizes="(min-width: 900px) 260px, 40vw" alt=""></x-img></span>
+          <span class="card__place">Львів · XVI ст.</span>
+          <span class="card__title">Чорна домовина в Ратуші</span>
+          <span class="card__state">Готується</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="next" aria-labelledby="next-h">
+      <h2 class="next__h" id="next-h">Наступні міста</h2>
+      <p class="next__list">Конотоп · Одеса · Чернівці · Харків · Кременець · Овруч · Мангуп · Івано-Франківськ · Бердичів · Дрогобич · Маріуполь · Чернігів · Вінниця · Умань · Луцьк · Дніпро · Чигирин · Хотин</p>
+    </section>
+  </main>
+
+  <div class="dive" aria-hidden="true"></div>
+
+  <footer class="foot">
+    <x-img n="page-footer" w="2172" h="724" class="foot__art" sizes="60vw" alt=""></x-img>
+    <div class="foot__in">
+      <a class="foot__brand" href="./"><span class="foot__name">Дивопис</span><span class="foot__tag">Легенди українських міст</span></a>
+      <nav class="foot__nav" aria-label="Сайт"><a href="./about.html">Про проєкт</a><a href="#">На початок <i aria-hidden="true">↑</i></a></nav>
+      <p class="foot__rights">© 2026 Дивопис. Легенди — народне надбання. Художня обробка, ілюстрації й подача — авторські.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/home.js"></script>
+</body>
+</html>
