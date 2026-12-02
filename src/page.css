@@ -1,4 +1,4 @@
-/* ───────────── Прості сторінки: «Про антологію» і 404 ─────────────
+/* ───────────── Прості сторінки: «Про проєкт» і 404 ─────────────
    Без сцен прокрутки. Рух — лише CSS і лише якщо користувач не просить зменшити рух. */
 @import './base.css';
 
@@ -17,7 +17,7 @@ body.page { background: var(--parch); color: var(--soot); }
 .go:hover i, .go:focus-visible i { transform: translateX(.25em); }
 .go:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
 
-/* ───────── «Про антологію»: текст ліворуч, гравюра праворуч на всю висоту ───────── */
+/* ───────── «Про проєкт»: текст ліворуч, гравюра праворуч на всю висоту ───────── */
 .about { display: grid; }
 .about__hero { display: grid; align-items: center; min-height: 100svh; }
 .about__text { padding: calc(var(--bar) + 6svh) clamp(1.4rem, 5vw, 4rem) 4svh; max-width: 40rem; }
@@ -35,11 +35,17 @@ body.page { background: var(--parch); color: var(--soot); }
   .about__h1 { font-size: clamp(2.6rem, 1.4rem + 3.4vw, 5.4rem); white-space: nowrap; }
   /* гравюра доходить до правого краю й трохи заходить під текстову колонку (там лише прозорий край плюща) */
   .about__art { align-self: stretch; display: flex; align-items: center; justify-content: flex-end; padding-top: var(--bar); }
-  .about__img { width: calc(100% + 6vw); max-width: none; height: auto; max-height: calc(100svh - var(--bar)); object-fit: contain; object-position: 100% 50%; }
+  /* гравюра (вирізка з прозорим тлом) не впирається в край вікна — поле праворуч */
+  .about__art { padding-right: clamp(1.2rem, 3.5vw, 4rem); }
+  .about__img {
+    width: calc(100% + 6vw); max-width: none; height: auto; max-height: calc(100svh - var(--bar) - 4svh); object-fit: contain; object-position: 100% 50%;
+  }
 }
 
 .about__more { background: var(--paper); padding: 10svh clamp(1.4rem, 5vw, 4rem) 12svh; }
 .about__more-in { max-width: 36rem; margin: 0 auto; }
+.about__more-in::before { content: ''; display: block; width: min(420px, 80vw); aspect-ratio: 15; margin: 0 auto 3rem; background: var(--bronze-ink);
+  -webkit-mask: url('./assets/ornaments/engraved-divider.svg') center / contain no-repeat; mask: url('./assets/ornaments/engraved-divider.svg') center / contain no-repeat; }
 .about__more h2 { font-family: 'Cormorant SC', serif; font-weight: 500; letter-spacing: .08em; font-size: 1.35em; margin: 2em 0 .5em; }
 .about__more h2:first-child { margin-top: 0; }
 .about__more ul { list-style: none; display: grid; gap: .65em; }
@@ -74,6 +80,11 @@ body.page { background: var(--parch); color: var(--soot); }
   .lost__text { padding-top: calc(var(--bar) + 7svh); }
   /* на телефоні текст угорі, на тумані; нижче — стежка й скелі */
   .lost::before { content: ''; position: absolute; inset: 0 0 38% 0; z-index: 0; background: linear-gradient(rgba(230, 212, 187, .95) 62%, rgba(230, 212, 187, 0)); pointer-events: none; }
+}
+/* телефон: вертикальне тло (page-404-m) уже має туман угорі — підкладка під текст легша, стежка внизу видна повністю */
+@media (max-aspect-ratio: 3 / 4) {
+  .lost__bg { object-position: 50% 100%; }
+  .lost::before { inset: 0 0 50% 0; background: linear-gradient(rgba(230, 212, 187, .7) 40%, rgba(230, 212, 187, 0)); }
 }
 
 @media (prefers-reduced-motion: no-preference) {

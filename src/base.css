@@ -1,5 +1,6 @@
-/* ───────────── Спільне для сторінок сайту (головна, «Про Дивопис», 404): токени, основа, верхня смуга; футер — foot.css ───────────── */
+/* ───────────── Спільне для сторінок сайту (головна, «Про проєкт», 404): токени, основа, верхня смуга; футер — foot.css ───────────── */
 @import './foot.css';
+@import './transitions.css';
 
 :root {
   --paper: #EAE2D2;
@@ -11,6 +12,8 @@
   --cinnabar: #B8382A;
   --abyss: #0C1214;
   --parch: #E6D4BB; /* папір панорами героя */
+  --bronze: #BE996E;   /* орнаменти бренду на темному */
+  --bronze-ink: #775739; /* орнаменти бренду на папері */
   --base: clamp(1.15rem, 1.05rem + 0.45vw, 1.4rem);
   --bar: 52px;
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .05 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -25,6 +28,7 @@ body {
   font-size: var(--base); line-height: 1.5; overflow-x: hidden; text-wrap: pretty;
 }
 img { display: block; max-width: 100%; }
+picture { display: contents; } /* <x-img m=…>: обгортка для вертикальної версії не впливає на розкладку */
 .missing { visibility: hidden; }
 h1, h2, p, figure, ol, ul { margin: 0; padding: 0; }
 a { color: inherit; }
@@ -48,7 +52,23 @@ a { color: inherit; }
 .bar.is-dark::after { opacity: 1; }
 .bar a { text-decoration: none; }
 .bar__brand span { opacity: .78; }
-@media (max-width: 420px) { .bar__brand span { display: none; } }
-.bar__link { border-bottom: 1px solid currentColor; padding-bottom: 1px; }
+/* знак «Дивопис» (монограма-брама + напис) у шапці; колір — від смуги: чорнило над папером, слонова кістка над темним */
+.bar__brand { display: inline-flex; align-items: center; gap: .85em; line-height: 1; }
+.logo { display: block; flex: none; width: auto; height: clamp(19px, 1.1rem + .3vw, 25px); }
+.bar__brand span {
+  padding-left: .85em; border-left: 1px solid; border-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+@media (max-width: 720px) { .bar__brand span { display: none; } }
+
+/* посилання в шапці: без постійного підкреслення; лінія — лише в поточного розділу (aria-current) і при наведенні,
+   виростає зліва направо й іде вправо, коли курсор відходить */
+.bar__link { position: relative; padding-bottom: 2px; }
+.bar__link::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: currentColor;
+  transform: scaleX(0); transform-origin: right center; transition: transform .38s cubic-bezier(.2, .7, .2, 1);
+}
+.bar__link:hover::after, .bar__link:focus-visible::after { transform: scaleX(1); transform-origin: left center; }
+.bar__link[aria-current="page"]::after { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) { .bar__link::after { transition: none; } }
 .bar.is-dark { color: var(--paper); }
 .bar__nav { display: flex; gap: clamp(1rem, 2.4vw, 2rem); align-items: center; }

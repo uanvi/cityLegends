@@ -4,8 +4,8 @@
   "lang": "uk",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0C1214",
-  "theme_color": "#0C1214",
+  "background_color": "#101415",
+  "theme_color": "#101415",
   "icons": [
     {
       "src": "icon-192.png",

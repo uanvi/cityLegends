@@ -9,8 +9,10 @@ import './home.css';
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { softAnchors } from './anchors.js';
 import Lenis from 'lenis';
 import HERO_LAYERS from './hero-layers.json'; // прямокутники чистих вирізок у полотні (scripts/hero-compose.py)
+import HERO_M from './hero-layers-m.json';    // вертикальна (телефонна) панорама 1080×1920: шари й контур брами (art/Hero-m)
 
 window.__scene = true; // модуль запустився — запобіжник у <head> лишає сцену ввімкненою
 
@@ -56,6 +58,31 @@ const DEPTH = {
 };
 const PLANES = HERO_LAYERS.map((r) => ({ a: T, ...DEPTH[r.n], ...r }));
 // «земля» — найдальший шар, що тягнеться до низу кадру на всю ширину; камера не має показати нічого під нею (див. frame)
+/* ── вертикальна сцена для телефонів (екран вужчий за 3:4): окрема панорама 1080×1920 і окремий тунель ──
+   Камера «cover» на весь екран → наближення до брами (шари злегка розходяться) → у отворі проступає тунель →
+   всередині повільний рух до ліхтаря. Фази PH ті самі, що на десктопі; анонс і решта сцени — спільні. */
+const MW = HERO_M.canvas.w, MH = HERO_M.canvas.h, DOOR = HERO_M.door;
+const M_GLOW = { x: 574, y: 1502 };    // тепле світло в глибині брами (g-exterior-m)
+const M_LANTERN = { x: 851, y: 755 };  // ліхтар у тунелі (g-corridor-m)
+const M_VP = { x: 560, y: 1140 };      // точка сходу тунелю — туди «йде» камера
+const PORTRAIT = 0.75;                 // ширина/висота, нижче якої — вертикальна сцена (має збігатися з медіа-запитом у home.css)
+
+// м'яке обмеження ±lim: точне всередині, плавне біля меж; на старті (lim = 0) — рівно по центру, без зсуву
+const softLim = (d, lim) => (lim > 1e-6 ? smax(smin(d, lim, 0.4 * lim), -lim, 0.4 * lim) : 0);
+function frameM(w, h, p) {
+  const a = clamp(p / PH.app1);                                   // 0 — перший кадр, 1 — отвір брами накрив екран
+  const fit = Math.max(w / MW, h / MH);                           // «cover»: панорама на весь екран
+  const clear = Math.max(w / (fit * DOOR.clearWidth), h / (fit * DOOR.clearHeight));
+  const s = fit * Math.pow(Math.max(1.1, clear * 1.11), Math.pow(a, 1.67));
+  const follow = smooth(0.035, 0.79, a), settle = smooth(0.015, 0.68, a);
+  const bend = Math.sin(Math.PI * smooth(0.1, 0.91, a));
+  const hx = Math.max(0, MW / 2 - w / (2 * s)), hy = Math.max(0, MH / 2 - h / (2 * s));
+  const cx = MW / 2 + softLim(lerp(MW / 2, DOOR.x, follow) + bend * 24 - MW / 2, hx);
+  const cy = MH / 2 + softLim(lerp(MH / 2, DOOR.y, settle) - MH / 2, hy);
+  const shear = s * -0.027 * bend;
+  return { a, s, shear, ox: w / 2 - cx * s - shear * cy, oy: h / 2 - cy * s };
+}
+
 const GROUND = HERO_LAYERS.find((r) => r.n === 'g-04b-ground');
 const GROUND_BOTTOM = GROUND.y + GROUND.h, GROUND_G = DEPTH[GROUND.n].g;
 
@@ -104,6 +131,11 @@ function frame(w, h, p) {
   return { s, s0, shear, ox: w / 2 - s * ax - shear * ay, oy: h / 2 - s * ay };
 }
 
+// «Усі легенди» (#all) і «На початок» — через коротке затемнення. У сцені init() підміняє стрибок (Lenis) і одразу ставить
+// браму в потрібний кадр, щоб після затемнення камера не «доїжджала» згладжуванням.
+let jumpTo = null, afterJump = null;
+softAnchors({ jump: (y) => (jumpTo ? jumpTo(y) : window.scrollTo({ top: y, behavior: 'instant' })), after: (y) => afterJump?.(y) });
+
 if (root.classList.contains('fx')) init();
 
 function init() {
@@ -127,7 +159,7 @@ function init() {
   const fGlow = $('.feature__glow', feature), fText = $('.feature__text', feature);
   const fade = $('.gate__fade', gate);
   const ctx = canvas.getContext('2d', { alpha: false });
-  const aperture = new Path2D(APERTURE);
+  const aperture = new Path2D(APERTURE), door = new Path2D(DOOR.path);
   const holes = q.has('holes'); // перевірка: дірки між шарами фарбуються пурпуровим
 
   /* ── завантаження: спершу шари панорами, потім фасад і коридор ── */
@@ -139,19 +171,50 @@ function init() {
     im.onerror = () => fail(new Error(n));
     im.src = `${ART}${n}-1800.webp`;
   });
-  let planes = null, corridor = null;
-  Promise.all(PLANES.map((L) => load(L.n).then((img) => ({ ...L, img }))))
-    .then((ps) => {
-      planes = holes ? ps.slice(1) : ps;
-      gate.classList.add('is-live');
-      load('g-corridor').then((im) => (corridor = im)).catch(() => {});
-    })
-    .catch(() => { /* лишається нерухома гравюра (img) */ });
+  let planes = null, corridor = null;               // десктопна панорама
+  let mPlanes = null, mHero = null, mTunnel = null;   // вертикальна (телефон)
+  let mode = '', loading = {};
+  const loadFile = (url) => new Promise((ok, fail) => {
+    const im = new Image(); im.decoding = 'async';
+    im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => ok(im));
+    im.onerror = () => fail(new Error(url)); im.src = url;
+  });
+  // завантажуємо лише набір для поточної орієнтації; другий — якщо екран повернули
+  function ensure(m) {
+    if (loading[m]) return;
+    if (m === 'd') {
+      loading.d = Promise.all(PLANES.map((L) => load(L.n).then((img) => ({ ...L, img }))))
+        .then((ps) => {
+          planes = holes ? ps.slice(1) : ps;
+          if (mode === 'd') gate.classList.add('is-live');
+          load('g-corridor').then((im) => (corridor = im)).catch(() => {});
+        })
+        .catch(() => { /* лишається нерухома гравюра (img) */ });
+    } else {
+      loading.m = Promise.all([
+        load('g-exterior-m'),
+        ...HERO_M.planes.map((L) => loadFile(`${ART}${L.n}.webp`).then((img) => ({ ...L, img }))),
+      ]).then(([hero, ...ps]) => {
+        mHero = hero; mPlanes = ps;
+        if (mode === 'm') gate.classList.add('is-live');
+        load('g-corridor-m').then((im) => (mTunnel = im)).catch(() => {});
+      }).catch(() => {});
+    }
+  }
 
   /* ── розміри полотна ── */
   let W = 0, H = 0, D = 1;
   function measure() {
     W = stage.clientWidth; H = stage.clientHeight;
+    const m = W / Math.max(1, H) <= PORTRAIT ? 'm' : 'd';
+    if (m !== mode) {
+      mode = m;
+      gate.classList.toggle('is-portrait', m === 'm');
+      // нерухома гравюра лишається видимою, доки не готовий набір для нової орієнтації
+      if (!(m === 'm' ? mHero : planes)) gate.classList.remove('is-live');
+      else gate.classList.add('is-live');
+      ensure(m);
+    }
     D = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.4e6 / Math.max(1, W * H)));
     canvas.width = Math.max(1, Math.round(W * D));
     canvas.height = Math.max(1, Math.round(H * D));
@@ -198,10 +261,13 @@ function init() {
     const x = fx - ix * cs, y = fy - iy * cs;
     c.globalAlpha = alpha;
     c.drawImage(corridor, x, y, AW * cs, AH * cs);
+    lampAndAir(x + LANTERN.x * cs, y + LANTERN.y * cs, 90 * cs, push, p, time, alpha);
+  }
 
-    // ліхтар: тепле мерехтливе світло
-    const lx = x + LANTERN.x * cs, ly = y + LANTERN.y * cs, fl = flick(time, 1.1);
-    const lr = 90 * cs * (0.92 + 0.08 * fl);
+  // ліхтар: тепле мерехтливе світло, пил у його промені, віньєтка й затемнення під анонс (екранні координати)
+  function lampAndAir(lx, ly, r0, push, p, time, alpha) {
+    const c = ctx, fl = flick(time, 1.1);
+    const lr = r0 * (0.92 + 0.08 * fl);
     c.globalCompositeOperation = 'lighter';
     let g = c.createRadialGradient(lx, ly, 0, lx, ly, lr);
     g.addColorStop(0, `rgba(255, 214, 150, ${0.42 * fl})`);
@@ -239,8 +305,58 @@ function init() {
     if (dk > 0) { c.fillStyle = `rgba(11, 10, 9, ${0.62 * dk})`; c.fillRect(0, 0, W, H); }
   }
 
+  /* ── вертикальний тунель: «cover» на весь екран, рух до точки сходу; всередині брами — у тих самих екранних координатах ── */
+  function drawTunnelM(p, time, alpha) {
+    if (!mTunnel) return;
+    const c = ctx, fit = Math.max(W / MW, H / MH), push = smooth(PH.push0, PH.push1, p);
+    const x0 = (W - MW * fit) / 2, y0 = (H - MH * fit) / 2;
+    const zs = fit * (1 + 0.22 * push);                    // камера йде коридором — масштаб навколо точки сходу
+    const x = x0 + M_VP.x * fit - M_VP.x * zs, y = y0 + M_VP.y * fit - M_VP.y * zs;
+    c.globalAlpha = alpha;
+    c.drawImage(mTunnel, x, y, MW * zs, MH * zs);
+    lampAndAir(x + M_LANTERN.x * zs, y + M_LANTERN.y * zs, 150 * zs, push, p, time, alpha);
+  }
+
+  /* ── вертикальний кадр (телефон) ── */
+  function paintM(p, time) {
+    const c = ctx, f = frameM(W, H, p);
+    c.setTransform(D, 0, 0, D, 0, 0);
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    if (f.a >= 1) { c.fillStyle = '#100d0a'; c.fillRect(0, 0, W, H); drawTunnelM(p, time, 1); return; }
+    c.fillStyle = PARCH; c.fillRect(0, 0, W, H);
+    c.setTransform(D * f.s, 0, D * f.shear, D * f.s, D * f.ox, D * f.oy);
+    // на початку руху шари злегка розходяться від брами (глибина), потім знову складаються в одну гравюру
+    const sep = smooth(0, 0.16, f.a) * (1 - smooth(0.24, 0.445, f.a));
+    if (sep > 0.001) {
+      for (const L of mPlanes) {
+        const k = 1 + L.depth * sep;
+        c.drawImage(L.img, L.x * k - sep * L.depth * DOOR.x, L.y * k - sep * L.depth * MH, L.w * k, L.h * k);
+      }
+    } else c.drawImage(mHero, 0, 0, MW, MH);
+    const open = smooth(0.45, 0.81, f.a), fl = flick(time, 0.9);
+    c.globalCompositeOperation = 'lighter';
+    const g = c.createRadialGradient(M_GLOW.x, M_GLOW.y, 0, M_GLOW.x, M_GLOW.y, 40);
+    g.addColorStop(0, `rgba(255, 205, 130, ${0.38 * fl * (1 - open)})`);
+    g.addColorStop(1, 'rgba(232, 169, 69, 0)');
+    c.fillStyle = g; c.fillRect(M_GLOW.x - 40, M_GLOW.y - 40, 80, 80);
+    c.globalCompositeOperation = 'source-over';
+    const shade = 0.16 * smooth(0.62, 1, f.a);
+    if (shade > 0) { c.fillStyle = `rgba(24, 18, 13, ${shade})`; c.fillRect(-MW, -MH, MW * 3, MH * 3); }
+    if (open > 0) {
+      c.save();
+      c.clip(door);
+      c.setTransform(D, 0, 0, D, 0, 0);
+      c.fillStyle = `rgba(16, 13, 10, ${open})`; c.fillRect(0, 0, W, H);
+      drawTunnelM(p, time, open);
+      c.restore();
+      const rim = open * (1 - smooth(0.8, 1, f.a));
+      if (rim > 0) { c.strokeStyle = `rgba(26, 20, 15, ${0.6 * rim})`; c.lineWidth = 3; c.stroke(door); }
+    }
+  }
+
   /* ── кадр полотна ── */
   function paint(p, time) {
+    if (mode === 'm') { if (mHero && mPlanes && W) paintM(p, time); return; }
     if (!planes || !W) return;
     const c = ctx, f = frame(W, H, p);
     c.setTransform(D, 0, 0, D, 0, 0);
@@ -289,6 +405,8 @@ function init() {
   /* ── прогрес прокрутки → згладжений «кадр» ── */
   let target = 0, cur = 0;
   const st = ScrollTrigger.create({ trigger: gate, start: 'top top', end: 'bottom bottom', onUpdate: (s) => (target = s.progress) });
+  jumpTo = (y) => (lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : window.scrollTo({ top: y, behavior: 'instant' }));
+  afterJump = () => { ScrollTrigger.update(); target = cur = st.progress; };
 
   function render(p, time) {
     if (visible) paint(p, time);

@@ -1,7 +1,7 @@
 // Іконки сайту й прев'ю для соцмереж → public/.  Запуск: npm run meta
-// - favicon.svg (джерело), favicon.ico (32 px), apple-touch-icon.png (180), icon-192/512.png, icon-maskable-512.png, site.webmanifest
-// - og/<сторінка>.jpg 1200×630 — кадр із майстер-зображення сторінки (без тексту: назву показує сама соцмережа з og:title)
-import { mkdir, writeFile } from 'node:fs/promises';
+// - іконки з набору бренду art/dyvopys-brand-elements (favicon.svg/.ico, apple-touch-icon) + icon-192/512 і maskable з avatar-512, site.webmanifest
+// - og/<сторінка>.jpg 1200×630 — кадр із майстер-зображення сторінки; головна й «Про проєкт» — зі знаком «Дивопис»
+import { mkdir, writeFile, copyFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -11,46 +11,27 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pub = path.join(root, 'public');
 const art = (n) => path.join(root, 'art', n);
 
-// ── іконка: кам'яна арка брами з вогником ліхтаря на тлі «безодні» ──
-const icon = (pad = 0) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs><radialGradient id="g" cx="50%" cy="50%" r="50%">
-    <stop offset="0" stop-color="#FFD58A"/><stop offset=".45" stop-color="#E8A945" stop-opacity=".55"/><stop offset="1" stop-color="#E8A945" stop-opacity="0"/>
-  </radialGradient></defs>
-  <rect width="64" height="64" rx="${pad ? 0 : 14}" fill="#0C1214"/>
-  <g transform="translate(32 34) scale(${pad ? 0.72 : 1}) translate(-32 -34)">
-    <circle cx="32" cy="41" r="13" fill="url(#g)"/>
-    <path d="M17 56V31a15 15 0 0 1 30 0v25" fill="none" stroke="#EAE2D2" stroke-width="5.5" stroke-linecap="square"/>
-    <path d="M32 33c3 4 4.5 6.5 4.5 9a4.5 4.5 0 0 1-9 0c0-2.5 1.5-5 4.5-9z" fill="#E8A945"/>
-  </g>
-</svg>
-`;
-
-// ICO-контейнер з одним PNG усередині (так роблять сучасні браузери й генератори)
-function ico(png, size) {
-  const h = Buffer.alloc(22);
-  h.writeUInt16LE(0, 0); h.writeUInt16LE(1, 2); h.writeUInt16LE(1, 4);
-  h.writeUInt8(size, 6); h.writeUInt8(size, 7); h.writeUInt8(0, 8); h.writeUInt8(0, 9);
-  h.writeUInt16LE(1, 10); h.writeUInt16LE(32, 12); h.writeUInt32LE(png.length, 14); h.writeUInt32LE(22, 18);
-  return Buffer.concat([h, png]);
-}
-
+// ── іконки — з набору бренду (art/dyvopys-brand-elements: монограма «Д» з прорізом арки на темному тлі) ──
+const brand = (n) => path.join(root, 'art', 'dyvopys-brand-elements', n);
 await mkdir(path.join(pub, 'og'), { recursive: true });
-const svg = icon();
-await writeFile(path.join(pub, 'favicon.svg'), svg);
-const png = (s, size) => sharp(Buffer.from(s), { density: 384 }).resize(size, size).png({ compressionLevel: 9 }).toBuffer();
-await writeFile(path.join(pub, 'favicon.ico'), ico(await png(svg, 32), 32));
-await writeFile(path.join(pub, 'apple-touch-icon.png'), await png(icon(1), 180)); // iOS сам заокруглює кути — без rx
-await writeFile(path.join(pub, 'icon-192.png'), await png(svg, 192));
-await writeFile(path.join(pub, 'icon-512.png'), await png(svg, 512));
-await writeFile(path.join(pub, 'icon-maskable-512.png'), await png(icon(1), 512)); // безпечна зона: малюнок у 72%
+await copyFile(brand('icons/favicon.svg'), path.join(pub, 'favicon.svg'));
+await copyFile(brand('icons/favicon.ico'), path.join(pub, 'favicon.ico'));
+await copyFile(brand('icons/apple-touch-icon.png'), path.join(pub, 'apple-touch-icon.png'));
+const avatar = brand('icons/avatar-512.png');
+await sharp(avatar).resize(192, 192).png({ compressionLevel: 9 }).toFile(path.join(pub, 'icon-192.png'));
+await sharp(avatar).png({ compressionLevel: 9 }).toFile(path.join(pub, 'icon-512.png'));
+// maskable: Android обрізає до кола/«краплі» — знак зменшуємо до безпечної зони (~72%) на тому ж тлі
+const mark = await sharp(avatar).resize(368, 368).png().toBuffer();
+await sharp({ create: { width: 512, height: 512, channels: 4, background: '#101415' } })
+  .composite([{ input: mark, left: 72, top: 72 }]).png({ compressionLevel: 9 }).toFile(path.join(pub, 'icon-maskable-512.png'));
 await writeFile(path.join(pub, 'site.webmanifest'), JSON.stringify({
   name: 'Дивопис — легенди українських міст',
   short_name: 'Дивопис',
   lang: 'uk',
   start_url: './',
   display: 'standalone',
-  background_color: '#0C1214',
-  theme_color: '#0C1214',
+  background_color: '#101415',
+  theme_color: '#101415',
   icons: [
     { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
     { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -58,17 +39,34 @@ await writeFile(path.join(pub, 'site.webmanifest'), JSON.stringify({
   ],
 }, null, 2) + '\n');
 
-// ── прев'ю 1200×630 (1.905:1): кадр навколо головного об'єкта сторінки ──
-async function og(src, out, cx, cy, zoom = 1) {
+// ── прев'ю 1200×630 (1.905:1): кадр навколо головного об'єкта сторінки; для сторінок сайту — зі знаком «Дивопис» ──
+async function og(src, out, cx, cy, zoom = 1, lockup = null) {
   const im = sharp(art(src));
   const { width: W, height: H } = await im.metadata();
   let h = Math.round(H / zoom), w = Math.round(h * 1200 / 630);
   if (w > W) { w = W; h = Math.round(w * 630 / 1200); }
   const left = Math.max(0, Math.min(W - w, Math.round(cx * W - w / 2)));
   const top = Math.max(0, Math.min(H - h, Math.round(cy * H - h / 2)));
-  await sharp(art(src)).flatten({ background: '#E6D4BB' }).extract({ left, top, width: w, height: h }).resize(1200, 630).jpeg({ quality: 84, mozjpeg: true }).toFile(path.join(pub, 'og', out));
+  let frame = await sharp(art(src)).flatten({ background: '#E6D4BB' }).extract({ left, top, width: w, height: h }).resize(1200, 630).png().toBuffer();
+  if (lockup === 'top') {
+    // світла сторінка (папір неба): знак чорнилом угорі, під ним м'яко проступає гравюра
+    const veil = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E6D4BB" stop-opacity=".96"/><stop offset=".34" stop-color="#E6D4BB" stop-opacity=".8"/><stop offset=".52" stop-color="#E6D4BB" stop-opacity="0"/></linearGradient></defs>
+      <rect width="1200" height="630" fill="url(#g)"/></svg>`);
+    const mark = await sharp(brand('brand/social-lockup-ink.png')).resize({ width: 520 }).toBuffer();
+    frame = await sharp(frame).composite([{ input: veil }, { input: mark, left: 340, top: 34 }]).png().toBuffer();
+  } else if (lockup) {
+    // темна смуга знизу, знак слоновою кісткою по центру нижньої половини
+    const shade = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset=".25" stop-color="#101415" stop-opacity="0"/><stop offset=".62" stop-color="#101415" stop-opacity=".78"/><stop offset="1" stop-color="#101415" stop-opacity=".94"/></linearGradient></defs>
+      <rect width="1200" height="630" fill="url(#g)"/></svg>`);
+    const mark = await sharp(brand('brand/social-lockup-ivory.png')).resize({ width: 640 }).toBuffer();
+    const { height: mh } = await sharp(mark).metadata();
+    frame = await sharp(frame).composite([{ input: shade }, { input: mark, left: 280, top: 630 - mh - 48 }]).png().toBuffer();
+  }
+  await sharp(frame).jpeg({ quality: 84, mozjpeg: true }).toFile(path.join(pub, 'og', out));
 }
-await og('g-exterior.png', 'home.jpg', 988 / 1930, 0.66, 1.45);   // панорама з брамою в центрі, без порожнього неба
-await og('01-kyiv-hills.png', 'more-pid-lavroyu.jpg', 0.5, 0.58); // пагорби й Лавра над Дніпром
-await og('page-about.png', 'about.jpg', 0.55, 0.5);               // книга на підвіконні, місто за вікном
-console.log('meta assets: icons, manifest, og images → public/');
+await og('g-exterior.png', 'home.jpg', 988 / 1930, 0.6, 1.2, 'top'); // панорама з брамою; знак чорнилом на папері неба
+await og('01-kyiv-hills.png', 'more-pid-lavroyu.jpg', 0.5, 0.58);     // історія: лише кадр (назву показує соцмережа з og:title)
+await og('page-about.png', 'about.jpg', 0.55, 0.5, 1, true);          // книга на підвіконні + знак
+console.log('meta assets: icons (brand set), manifest, og images → public/');

@@ -14,6 +14,7 @@ import './style.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { softAnchors } from './anchors.js';
 
 window.__scene = true; // модуль запустився — запобіжник у <head> лишає сцену ввімкненою
 
@@ -22,6 +23,10 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const TAU = Math.PI * 2;
+
+// «На початок» та інші якорі — через коротке затемнення (з Lenis — його миттєвим стрибком, щоб не було відкату)
+let lenis = null;
+softAnchors({ jump: (y) => (lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : window.scrollTo({ top: y, behavior: 'instant' })), after: () => ScrollTrigger.update() });
 
 // Без .fx (reduced-motion або без JS) сторінка — звичайна стаття: нічого не чіпаємо.
 if (root.classList.contains('fx')) init();
@@ -33,7 +38,7 @@ function init() {
 
   /* ───── плавна прокрутка лише для миші ───── */
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+    lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((t) => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);

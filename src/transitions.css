@@ -1,0 +1,31 @@
+/* ───────── Переходи навігації (спільне для всіх сторінок; імпортується з base.css і style.css) ─────────
+   1. Між сторінками — вбудовані переходи браузера (View Transitions між документами): стара сторінка м'яко
+      розчиняється в нову. Chrome/Edge 126+, Safari 18.2+; інші браузери просто відкривають сторінку, як раніше.
+      Обидві сторінки мають містити це правило — тому воно в спільному файлі.
+   2. У межах сторінки (#all, «На початок») — коротке затемнення замість стрибка (src/anchors.js керує .veil).
+   Хто вимкнув анімації в системі, отримує миттєві переходи. */
+
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .42s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+
+.veil {
+  position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: 0;
+  background: #0C1214; transition: opacity .38s cubic-bezier(.4, 0, .2, 1);
+}
+.veil.is-on { opacity: 1; transition-duration: .24s; }
+/* секція, що отримала фокус після переходу за якорем, — без рамки (фокус для зчитувачів, не для ока) */
+[tabindex="-1"]:focus { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .veil { display: none; }
+}
+
+/* ───────── орнаменти бренду (art/dyvopys-brand-elements → src/assets/ornaments; Vite вбудовує малі SVG прямо в CSS) ─────────
+   Заставки й розділювачі — маски з кольором var(--bronze) / var(--bronze-ink) там, де вони стоять (home.css, style.css, page.css). */
+/* «таблички» дії: рамка «Читати» з набору бренду — кути зі зрізом і крапкою; розтягується лише по прямих */
+.plate { position: relative; }
+.plate::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  border: 24px solid transparent; border-image: url('./assets/ornaments/read-frame.svg') 30 / 24px stretch;
+}
