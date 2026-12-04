@@ -10,7 +10,8 @@
     "preview": "vite preview --port 5175 --strictPort",
     "images": "node scripts/images.mjs",
     "hero": "python scripts/hero-compose.py && node scripts/images.mjs",
-    "meta": "node scripts/meta-assets.mjs"
+    "meta": "node scripts/meta-assets.mjs",
+    "audio:lavra": "node scripts/gen-audio-lavra.mjs"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.0",

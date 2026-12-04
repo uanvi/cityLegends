@@ -25,7 +25,8 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Пагорби над Дніпром, на них — Лавра; рисунок тушшю">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" as="image" href="/art/01-kyiv-hills-900.webp" imagesrcset="/art/01-kyiv-hills-900.webp 900w, /art/01-kyiv-hills-1800.webp 1800w" imagesizes="100vw" fetchpriority="high">
+  <link rel="preload" as="image" media="(min-aspect-ratio: 3/4)" href="/art/01-kyiv-hills-900.webp" imagesrcset="/art/01-kyiv-hills-900.webp 900w, /art/01-kyiv-hills-1800.webp 1800w" imagesizes="100vw" fetchpriority="high">
+  <link rel="preload" as="image" media="(max-aspect-ratio: 3/4)" href="/art/01-kyiv-hills-m-900.webp" imagesrcset="/art/01-kyiv-hills-m-900.webp 900w, /art/01-kyiv-hills-m-1800.webp 1800w" imagesizes="100vw" fetchpriority="high">
   <script>
     // js / fx: fx = повноцінна сцена (закріплення, паралакс). Без нього — звичайна стаття.
     (function () {
@@ -41,18 +42,38 @@
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#story">До тексту історії</a>
   <div class="grain" aria-hidden="true"></div>
   <div class="vignette" aria-hidden="true"></div>
-  <div class="gauge" aria-hidden="true"><i class="gauge__rope"></i><i class="gauge__lot"></i></div>
-
-  <!-- навігація сайту: зникає, коли гортаєш углиб, і повертається, щойно гортаєш назад -->
-  <nav class="topbar" aria-label="Сайт">
-    <a class="topbar__brand" href="./" aria-label="Дивопис — на головну"><svg class="logo" viewBox="0 6 242 53" aria-hidden="true" focusable="false"><g transform="translate(0 0) scale(0.675)"><path fill="currentColor" fill-rule="evenodd" d="M32 12H78V16L70 18V69H84L81 86H75L71 77H24L20 86H14L12 69H19C30 61 36 41 41 18L32 16ZM33.5 69H61V53.5C61 44.5 56.1 38 47.25 38C39.6 38 33.5 44.6 33.5 53.5Z"/></g><g fill="currentColor"><path d="M39 0V10H52Q134 10 134 82V636Q134 704 52 704H39V714H330V704H317Q235 704 235 632V154L569 578V632Q569 704 487 704H474V714H765V704H752Q670 704 670 636V82Q670 10 752 10H765V0H474V10H487Q569 10 569 82V562L235 138V82Q235 10 317 10H330V0Z" transform="translate(63.2220 46.5000) scale(0.0379500 -0.0379500)"/><path d="M38 0V10H51Q133 10 133 82V636Q133 704 51 704H38V714H306Q563 714 563 544Q563 393 371 378V376Q490 371 541.5 321.5Q593 272 593 192Q593 0 336 0ZM303 379Q386 379 421.0 415.0Q456 451 456 535Q456 627 420.5 665.5Q385 704 301 704H234V379ZM331 10Q415 10 450.5 52.0Q486 94 486 192Q486 287 451.0 328.0Q416 369 333 369H234V10Z" transform="translate(95.5459 46.5000) scale(0.0379500 -0.0379500)"/><path d="M371 -10Q265 -10 195.0 36.0Q125 82 90.5 165.0Q56 248 56 359Q56 470 90.5 552.0Q125 634 195.5 679.5Q266 725 372 725Q473 725 542.5 679.5Q612 634 648.5 551.5Q685 469 685 358Q685 247 648.5 164.5Q612 82 542.0 36.0Q472 -10 371 -10ZM371 0Q478 0 526.0 85.0Q574 170 574 358Q574 546 526.0 630.5Q478 715 372 715Q265 715 216.0 630.5Q167 546 167 358Q167 170 215.5 85.0Q264 0 371 0Z" transform="translate(122.2151 46.5000) scale(0.0379500 -0.0379500)"/><path d="M38 0V10H51Q133 10 133 82V636Q133 704 51 704H38V714H725V704H712Q630 704 630 636V82Q630 10 712 10H725V0H434V10H447Q529 10 529 82V704H234V82Q234 10 316 10H329V0Z" transform="translate(152.2240 46.5000) scale(0.0379500 -0.0379500)"/><path d="M39 0V10H52Q134 10 134 82V636Q134 704 52 704H39V714H330V704H317Q235 704 235 632V154L569 578V632Q569 704 487 704H474V714H765V704H752Q670 704 670 636V82Q670 10 752 10H765V0H474V10H487Q569 10 569 82V562L235 138V82Q235 10 317 10H330V0Z" transform="translate(183.0299 46.5000) scale(0.0379500 -0.0379500)"/><path d="M367 -10Q264 -10 195.0 36.0Q126 82 91.5 164.0Q57 246 57 355Q57 465 92.0 548.0Q127 631 198.5 677.5Q270 724 379 724Q476 724 528.0 690.0Q580 656 580 609Q580 575 555.0 558.5Q530 542 493 542Q493 635 463.0 674.0Q433 713 366 713Q260 713 214.0 623.5Q168 534 168 360Q168 180 217.5 90.0Q267 0 379 0Q447 0 488.5 34.5Q530 69 551 146Q576 136 576 108Q576 83 553.0 55.5Q530 28 483.5 9.0Q437 -10 367 -10Z" transform="translate(215.3537 46.5000) scale(0.0379500 -0.0379500)"/></g></svg><span>легенди українських міст</span></a>
-    <span class="topbar__nav">
-      <a class="topbar__link" href="./#all">Усі легенди</a>
-      <a class="topbar__link" href="./about.html">Про проєкт</a>
-    </span>
+  <nav class="gauge" aria-label="Розділи історії">
+    <i class="gauge__rope" aria-hidden="true"></i>
+    <i class="gauge__lot" aria-hidden="true"></i>
+    <div class="gauge__marks"></div>
+    <span class="gauge__label" aria-hidden="true"></span>
   </nav>
+
+  <!-- компактний фірмовий знак у куті: зникає, коли гортаєш углиб, і повертається при прокрутці назад -->
+  <nav class="topbar topbar--story" aria-label="Навігація">
+    <a class="topbar__brand" href="./" aria-label="Дивопис — на головну"><svg class="logo" viewBox="0 6 242 53" aria-hidden="true" focusable="false"><g transform="translate(0 0) scale(0.675)"><path fill="currentColor" fill-rule="evenodd" d="M32 12H78V16L70 18V69H84L81 86H75L71 77H24L20 86H14L12 69H19C30 61 36 41 41 18L32 16ZM33.5 69H61V53.5C61 44.5 56.1 38 47.25 38C39.6 38 33.5 44.6 33.5 53.5Z"/></g><g fill="currentColor"><path d="M39 0V10H52Q134 10 134 82V636Q134 704 52 704H39V714H330V704H317Q235 704 235 632V154L569 578V632Q569 704 487 704H474V714H765V704H752Q670 704 670 636V82Q670 10 752 10H765V0H474V10H487Q569 10 569 82V562L235 138V82Q235 10 317 10H330V0Z" transform="translate(63.2220 46.5000) scale(0.0379500 -0.0379500)"/><path d="M38 0V10H51Q133 10 133 82V636Q133 704 51 704H38V714H306Q563 714 563 544Q563 393 371 378V376Q490 371 541.5 321.5Q593 272 593 192Q593 0 336 0ZM303 379Q386 379 421.0 415.0Q456 451 456 535Q456 627 420.5 665.5Q385 704 301 704H234V379ZM331 10Q415 10 450.5 52.0Q486 94 486 192Q486 287 451.0 328.0Q416 369 333 369H234V10Z" transform="translate(95.5459 46.5000) scale(0.0379500 -0.0379500)"/><path d="M371 -10Q265 -10 195.0 36.0Q125 82 90.5 165.0Q56 248 56 359Q56 470 90.5 552.0Q125 634 195.5 679.5Q266 725 372 725Q473 725 542.5 679.5Q612 634 648.5 551.5Q685 469 685 358Q685 247 648.5 164.5Q612 82 542.0 36.0Q472 -10 371 -10ZM371 0Q478 0 526.0 85.0Q574 170 574 358Q574 546 526.0 630.5Q478 715 372 715Q265 715 216.0 630.5Q167 546 167 358Q167 170 215.5 85.0Q264 0 371 0Z" transform="translate(122.2151 46.5000) scale(0.0379500 -0.0379500)"/><path d="M38 0V10H51Q133 10 133 82V636Q133 704 51 704H38V714H725V704H712Q630 704 630 636V82Q630 10 712 10H725V0H434V10H447Q529 10 529 82V704H234V82Q234 10 316 10H329V0Z" transform="translate(152.2240 46.5000) scale(0.0379500 -0.0379500)"/><path d="M39 0V10H52Q134 10 134 82V636Q134 704 52 704H39V714H330V704H317Q235 704 235 632V154L569 578V632Q569 704 487 704H474V714H765V704H752Q670 704 670 636V82Q670 10 752 10H765V0H474V10H487Q569 10 569 82V562L235 138V82Q235 10 317 10H330V0Z" transform="translate(183.0299 46.5000) scale(0.0379500 -0.0379500)"/><path d="M367 -10Q264 -10 195.0 36.0Q126 82 91.5 164.0Q57 246 57 355Q57 465 92.0 548.0Q127 631 198.5 677.5Q270 724 379 724Q476 724 528.0 690.0Q580 656 580 609Q580 575 555.0 558.5Q530 542 493 542Q493 635 463.0 674.0Q433 713 366 713Q260 713 214.0 623.5Q168 534 168 360Q168 180 217.5 90.0Q267 0 379 0Q447 0 488.5 34.5Q530 69 551 146Q576 136 576 108Q576 83 553.0 55.5Q530 28 483.5 9.0Q437 -10 367 -10Z" transform="translate(215.3537 46.5000) scale(0.0379500 -0.0379500)"/></g></svg></a>
+  </nav>
+
+  <div class="dock" role="group" aria-label="Керування історією">
+    <button type="button" class="dock__btn" data-sound aria-pressed="false" aria-label="Увімкнути або вимкнути звуковий супровід">
+      <svg class="dock__ico" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+        <path d="M3 8.2h3.2L10.5 4.5v11L6.2 11.8H3z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+        <path class="dock__wave" d="M13.5 7.2a4 4 0 0 1 0 5.6M15.8 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+      </svg>
+      <span class="tool-btn__txt">Звук</span>
+    </button>
+    <i class="dock__sep" aria-hidden="true"></i>
+    <button type="button" class="dock__btn" data-auto aria-pressed="false" aria-label="Увімкнути або зупинити автопрокрутку">
+      <svg class="dock__ico" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+        <path class="dock__play" d="M6.5 4.8l9 5.2-9 5.2z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+        <path class="dock__pause" d="M6.5 5v10M13.5 5v10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <span class="tool-btn__txt">Авто</span>
+    </button>
+  </div>
 
   <main id="story">
 
@@ -65,7 +86,7 @@
         <h1 class="hero__h1">Море<br>під Лаврою</h1>
         <p class="hero__sub">Київ · XVII ст.</p>
       </div>
-      <p class="hero__hint" aria-hidden="true">гортайте вниз</p>
+      <button type="button" class="hero__hint" data-start-story><span>гортайте вниз</span><i aria-hidden="true">↓</i></button>
       <i class="hero__line" aria-hidden="true"></i>
     </header>
 
@@ -83,6 +104,7 @@
           <i class="sea-tint sea--pan" aria-hidden="true"></i><i class="sea-shimmer sea--pan" aria-hidden="true"></i>
         </div>
         <div class="shade shade--descent"></div>
+        <i class="edge edge--b" aria-hidden="true"></i>
         <div class="beat t beat--paper">
           <div class="beat__in">
             <p class="beat__p"><span class="big">А під склепінням — море.</span> Чорне, глибоке, без берегів. Воно не знає сонця й ніколи не спить.</p>
@@ -96,9 +118,8 @@
       <div class="stage">
         <div class="tilebox far-box">
           <x-img n="04-tunnel-far" w="1024" h="1536" class="far" alt="Глибокий печерний хід, що йде в темряву"></x-img>
-          <x-img n="04-tunnel-far" w="1024" h="1536" class="far m" alt=""></x-img>
-          <x-img n="04-tunnel-far" w="1024" h="1536" class="far m" alt=""></x-img>
         </div>
+        <canvas class="atmo" aria-hidden="true"></canvas>
         <div class="night night--caves"></div>
         <div class="farlamps-stage" aria-hidden="true">
           <div class="imgbox farlamps" aria-hidden="true">
@@ -122,25 +143,34 @@
           <i class="lg lg--core" data-lamp style="--x:78.8%;--y:25.6%;--s:5%"></i>
         </div>
         <x-img n="05-tunnel-frame" alpha w="1024" h="1536" class="l frame" alt=""></x-img>
+        <div class="caves__blackout" aria-hidden="true"></div>
         <div class="beat m beat--head"><div class="beat__in"><h2 class="chapter"><span class="chapter__n">I</span><span class="chapter__t">Печери</span></h2></div></div>
         <div class="beat t"><div class="beat__in"><p class="beat__p">Улітку 1675 року ченці Лаври копали нові ходи в печерах. Глибше, ніж будь-коли: братії ставало більше, а келій для тихої молитви бракувало.</p></div></div>
         <div class="beat t"><div class="beat__in"><p class="beat__p">Найглибше копав чернець Анфім. Він мав тверді руки, лампадку на гачку й звичку не говорити зайвого. Глина піддавалася йому, як тісто. Над головою лишалися десятки сажнів землі, і звідти не долинало нічого: ні дзвонів, ні голосів, ні возів. Тільки його дихання і шурхіт лопати.</p></div></div>
       </div>
     </section>
 
-    <section class="silence dark" id="silence" data-bg="deep deep" data-depth="0.6 0.62" data-tone="dark">
-      <x-img n="04-tunnel-far" w="1024" h="1536" class="silence__ghost" alt=""></x-img>
-      <p class="silence__line">Аж поки тиша не здригнулася.</p>
+    <section class="pin pin--silence silence dark" id="silence" style="--len:260" data-bg="deep deep" data-depth="0.6 0.62" data-tone="dark">
+      <div class="stage silence__stage">
+        <i class="edge edge--t" aria-hidden="true"></i><i class="edge edge--b" aria-hidden="true"></i>
+        <div class="silence__shake">
+          <div class="silence__ghost-wrap" aria-hidden="true"><x-img n="04-tunnel-far" w="1024" h="1536" class="silence__ghost" alt=""></x-img></div>
+          <i class="silence__pulse" aria-hidden="true"></i>
+          <p class="silence__line">Аж поки тиша не здригнулася.</p>
+        </div>
+      </div>
     </section>
 
     <!-- S3 · Гул -->
     <section class="pin pin--hum dark" id="hum" style="--len:520" data-bg="deep abyss" data-depth="0.62 0.7" data-tone="dark">
       <div class="stage">
+        <i class="edge edge--t" aria-hidden="true"></i>
         <div class="imgbox earbox">
-  <x-img n="06-ear-clay" w="1024" h="1536" class="ear" alt="Чернець Анфім притиснув вухо до холодної глиняної стіни; поруч горить лампадка"></x-img>
+          <x-img n="06-ear-clay" w="1024" h="1536" class="ear" alt="Чернець Анфім притиснув вухо до холодної глиняної стіни; поруч горить лампадка"></x-img>
           <i class="lg lg--wash" data-lamp style="--x:70%;--y:84%;--s:96%"></i>
           <i class="lg lg--halo" data-lamp style="--x:70%;--y:84%;--s:120%"></i>
-          <i class="lg lg--core" data-lamp style="--x:70%;--y:84%;--s:28.799999999999997%"></i>
+          <i class="lg lg--core" data-lamp style="--x:70%;--y:84%;--s:28.8%"></i>
+          <i class="drop" aria-hidden="true"></i>
         </div>
         <div class="night night--hum"></div>
         <svg class="rings" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
@@ -150,7 +180,7 @@
         <div class="beat t"><div class="beat__in"><p class="beat__p">Спершу він подумав, що то кров стукає у вухах. Потім — що над Лаврою гроза. Але гул ішов не згори. Він ішов з-під ніг.</p></div></div>
         <div class="beat t"><div class="beat__in"><p class="beat__p">Анфім приклав вухо до глини. Глина була холодна й гула, як дзвін, у який ударили вчора. Там, унизу, <span class="wv">щось важке накочувалося,</span> <span class="wv">відступало</span> <span class="wv">й накочувалося знову.</span></p></div></div>
         <div class="beat t"><div class="beat__in"><p class="beat__p">Так шумить море в шторм. Анфім знав це, бо замолоду ходив з купцями до Кафи.</p></div></div>
-        <div class="beat t beat--drop"><div class="beat__in"><p class="beat__p">Вода, що проступала крізь стіни, була солона. Він лизнув пальця й довго стояв нерухомо. Дніпро солоним не буває.</p></div><i class="drop" aria-hidden="true"></i></div>
+        <div class="beat t beat--drop"><div class="beat__in"><p class="beat__p">Вода, що проступала крізь стіни, була солона. Він лизнув пальця й довго стояв нерухомо. Дніпро солоним не буває.</p></div></div>
       </div>
     </section>
 
@@ -162,23 +192,32 @@
 
       <div class="finds__pair">
       <figure class="find find--l">
-        <div class="find__art"><i class="find__glow" aria-hidden="true"></i><x-img n="07-find-plank-cut" w="1024" h="1024" class="find__img" sizes="(min-width: 900px) 400px, 50vw" alt="Чорна дошка з дерев'яним кілком і іржавий цвях"></x-img></div>
+        <div class="find__art"><i class="find__glow" aria-hidden="true"></i><x-img n="07-find-plank-cut" w="1024" h="1024" class="find__img" sizes="(min-width: 900px) 400px, 80vw" alt="Чорна дошка з дерев'яним кілком і іржавий цвях"></x-img></div>
         <figcaption>Чорну дошку з дерев'яним кілком. Іржавий цвях завдовжки в долоню. Шматок просмоленого каната.</figcaption>
       </figure>
 
       <figure class="find find--r">
-        <div class="find__art"><i class="find__glow" aria-hidden="true"></i><x-img n="08-find-shell-cut" w="1024" h="1024" class="find__img" sizes="(min-width: 900px) 400px, 50vw" alt="Біла мушля, рожева зсередини"></x-img></div>
+        <div class="find__art"><i class="find__glow" aria-hidden="true"></i><x-img n="08-find-shell-cut" w="1024" h="1024" class="find__img" sizes="(min-width: 900px) 400px, 80vw" alt="Біла мушля, рожева зсередини"></x-img></div>
         <figcaption>Мушлю — білу, рожеву зсередини, таку, якої не знайдеш ні в Дніпрі, ні в Десні.</figcaption>
       </figure>
       </div>
+    </section>
 
-      <figure class="find find--eye">
-        <div class="find__art"><i class="find__glow" aria-hidden="true"></i><x-img n="09-find-eye-cut" w="1024" h="1024" class="find__img find__img--eye" sizes="(min-width: 900px) 500px, 90vw" alt="Уламок фарбованого дерева з намальованим оком, обведеним червоним"></x-img></div>
-        <figcaption>А потім — уламок фарбованого дерева з намальованим оком. Великим, мигдалевим, обведеним червоним. Такі очі малюють на носі кораблів південні мореплавці, щоб судно бачило дорогу.</figcaption>
-      </figure>
-
-      <p class="line reveal">Анфім приніс його ігуменові. Ігумен довго дивився на око, а око — на нього.</p>
-      <p class="line line--voice reveal reveal--late">— Засип цей хід, — сказав ігумен. — І нікому ні слова.</p>
+    <!-- S4b · Головна знахідка (Око) -->
+    <section class="pin pin--eye dark" id="eye" style="--len:280" data-bg="clay clay" data-depth="0.7 0.71" data-tone="dark" aria-label="Уламок з намальованим оком">
+      <div class="stage">
+        <div class="finds__tex" aria-hidden="true"></div>
+        <figure class="find find--eye">
+          <div class="find__art">
+            <i class="find__glow" aria-hidden="true"></i>
+            <x-img n="09-find-eye-cut" w="1024" h="1024" class="find__img find__img--eye" sizes="(min-width: 900px) 500px, 90vw" alt="Уламок фарбованого дерева з намальованим оком, обведеним червоним"></x-img>
+            <i class="eye__cinnabar" aria-hidden="true"></i>
+          </div>
+          <figcaption class="eye__cap">А потім — уламок фарбованого дерева з намальованим оком. Великим, мигдалевим, обведеним червоним. Такі очі малюють на носі кораблів південні мореплавці, щоб судно бачило дорогу.</figcaption>
+        </figure>
+        <div class="beat b"><div class="beat__in"><p class="beat__p">Анфім приніс його ігуменові. Ігумен довго дивився на око, а око — на нього.</p></div></div>
+        <div class="beat b"><div class="beat__in"><p class="beat__p line--voice">— Засип цей хід, — сказав ігумен. — І нікому ні слова.</p></div></div>
+      </div>
     </section>
 
     <!-- S5 · Шепіт -->
@@ -202,12 +241,13 @@
     </section>
 
     <!-- S6 · Стіна -->
-    <section class="pin pin--wall dark" id="wall" style="--len:560" data-bg="deep abyss" data-depth="0.72 0.85" data-tone="dark">
+    <section class="pin pin--wall dark" id="wall" style="--len:580" data-bg="deep abyss" data-depth="0.72 0.85" data-tone="dark">
       <div class="stage">
         <div class="wall__void" aria-hidden="true"></div>
         <x-img n="12-clay-wall" w="1024" h="1536" class="l wall wall--l" alt="Глиняна стіна з тріщиною"></x-img>
         <x-img n="12-clay-wall" w="1024" h="1536" class="l wall wall--r" alt=""></x-img>
         <svg class="crack" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <polyline class="crack__aura" pathLength="1" points="52,0 47,14 55,30 46,48 54,66 48,82 52,100"/>
           <polyline class="crack__glow" pathLength="1" points="52,0 47,14 55,30 46,48 54,66 48,82 52,100"/>
           <polyline class="crack__line" pathLength="1" points="52,0 47,14 55,30 46,48 54,66 48,82 52,100"/>
         </svg>
@@ -216,21 +256,21 @@
           <x-img n="11-monk-strike" alpha w="1024" h="1536" class="strike" alt="Чернець б'є лопатою в стіну; вогник лампадки хилиться до стіни"></x-img>
         </div>
         <div class="night night--wall"></div>
+        <canvas class="atmo" aria-hidden="true"></canvas>
         <div class="strikebox strikebox--fx" aria-hidden="true"><div class="flame"></div></div>
         <div class="beat m beat--head"><div class="beat__in"><h2 class="chapter"><span class="chapter__n">V</span><span class="chapter__t">Стіна</span></h2></div></div>
-        <div class="beat t"><div class="beat__in"><p class="beat__p">Три ночі Анфім не спав. Варто було заплющити очі — і на нього знову дивилося намальоване око.</p><p class="beat__p">Анфім не засипав хід.</p><p class="beat__p">Опівночі, коли брати спали, він спустився сам. Лампадка ледь горіла, і вогник хилився в один бік — до стіни. Звідти тягнуло вітром. Під землею вітру не буває.</p></div></div>
+        <div class="beat t"><div class="beat__in"><p class="beat__p">Три ночі Анфім не спав. Варто було заплющити очі — і на нього знову дивилося намальоване око.</p><p class="beat__p beat__p--pause">Анфім не засипав хід.</p></div></div>
+        <div class="beat t"><div class="beat__in"><p class="beat__p">Опівночі, коли брати спали, він спустився сам. Лампадка ледь горіла, і вогник хилився в один бік — до стіни. Звідти тягнуло вітром. Під землею вітру не буває.</p></div></div>
         <div class="beat b"><div class="beat__in"><p class="beat__p">Він ударив лопатою раз. Удруге. Глина тріснула, і в обличчя йому дмухнуло холодом і сіллю.</p></div></div>
         <div class="beat m beat--fall"><div class="beat__in"><p class="beat__p beat__p--huge">Стіна впала.</p></div></div>
       </div>
     </section>
 
     <!-- S7 · Море -->
-    <section class="pin pin--sea dark" id="sea" style="--len:760" data-bg="abyss abyss" data-depth="0.85 1" data-tone="dark">
+    <section class="pin pin--sea dark" id="sea" style="--len:800" data-bg="abyss abyss" data-depth="0.85 1" data-tone="dark">
       <div class="stage">
         <div class="tilebox abyssbox">
           <x-img n="13-abyss" w="1024" h="1536" class="abyss" alt="Склепіння підземної порожнини й безкрайнє чорне море"></x-img>
-          <x-img n="13-abyss" w="1024" h="1536" class="abyss m" alt=""></x-img>
-          <x-img n="13-abyss" w="1024" h="1536" class="abyss m" alt=""></x-img>
           <i class="sea-tint sea--abyss" aria-hidden="true"></i><i class="sea-shimmer sea--abyss" aria-hidden="true"></i>
         </div>
         <div class="night night--sea" aria-hidden="true"></div>
@@ -242,6 +282,7 @@
           <div class="spark" aria-hidden="true"></div>
         </div>
         <div class="fog fog--c" aria-hidden="true"></div>
+        <canvas class="atmo" aria-hidden="true"></canvas>
         <i class="drip" style="--x:18%;--d:0s;--t:3.4s" aria-hidden="true"></i>
         <i class="drip" style="--x:41%;--d:1.3s;--t:4.1s" aria-hidden="true"></i>
         <i class="drip" style="--x:63%;--d:2.2s;--t:3.7s" aria-hidden="true"></i>
@@ -256,8 +297,8 @@
         <div class="beat m beat--head"><div class="beat__in"><h2 class="chapter"><span class="chapter__n">VI</span><span class="chapter__t">Море</span></h2></div></div>
         <div class="beat t"><div class="beat__in"><p class="beat__p">Світло лампадки не дістало до іншого берега. Іншого берега не було.</p></div></div>
         <div class="beat t"><div class="beat__in"><p class="beat__p">Перед ним, скільки сягало око, дихала чорна вода. Хвилі здіймалися повільно, як груди сплячого звіра, й розбивалися об скелю в нього під ногами. Над головою нависало камʼяне склепіння, і з нього крапала вода.</p></div></div>
-        <div class="beat t beat--right"><div class="beat__in"><p class="beat__p">А праворуч, вросла в скелю, стирчала корма корабля. Мокра, чорна, з різьбленою пташиною головою на стерні. Канати звисали з неї, як водорості. Скільки віків вона тут висить, не сказав би ніхто.</p></div></div>
-        <div class="beat t beat--right"><div class="beat__in"><p class="beat__p">На борту, під шаром мулу, він побачив намальоване око. <em class="cinnabar">Друге.</em></p></div></div>
+        <div class="beat t"><div class="beat__in"><p class="beat__p">А праворуч, вросла в скелю, стирчала корма корабля. Мокра, чорна, з різьбленою пташиною головою на стерні. Канати звисали з неї, як водорості. Скільки віків вона тут висить, не сказав би ніхто.</p></div></div>
+        <div class="beat t"><div class="beat__in"><p class="beat__p">На борту, під шаром мулу, він побачив намальоване око. <em class="cinnabar">Друге.</em></p></div></div>
       </div>
     </section>
 
