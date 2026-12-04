@@ -28,7 +28,7 @@
 .foot__brand { display: grid; gap: .5em; justify-self: start; text-decoration: none; }
 /* знак — той самий, що в шапці (монограма-брама + напис), більший; підпис лишається текстом: у дрібному кеглі тонкі штрихи знака не читаються */
 .foot__logo { display: block; width: auto; height: var(--lh); max-width: 100%; margin-left: calc(var(--lh) * -8 / 64); } /* у SVG ліворуч від монограми 8/64 порожнього поля — щоб знак і підпис мали спільний лівий край */
-.foot__tag { font-family: 'Cormorant SC', serif; text-transform: uppercase; letter-spacing: .16em; font-size: calc(var(--base) * .58); opacity: .8; }
+.foot__tag { font-family: 'Cormorant SC', serif; text-transform: uppercase; letter-spacing: .16em; font-size: max(13.5px, calc(var(--base) * .62)); opacity: .8; }
 .foot__nav { display: flex; flex-wrap: wrap; gap: .6em 1.8em; padding-top: calc(var(--lh) * .32); font-size: calc(var(--base) * .9); letter-spacing: .03em; }
 .foot__nav a { text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 1px; transition: color .3s, border-color .3s; }
 .foot__nav a:hover, .foot__nav a:focus-visible { color: var(--lamp, #E8A945); }

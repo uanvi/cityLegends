@@ -32,8 +32,9 @@ CI: `.github/workflows/build.yml` runs `npm ci && npm run build` on every push/P
 | Rebuild home hero layers | `npm run hero` (= `python scripts/hero-compose.py` + `npm run images`) |
 | Re-register hero cutouts | `python scripts/hero-register.py > art/Hero/registration.json` (~1 min; then fix `mountains` by hand, see §7) |
 | Icons, manifest, social previews | `npm run meta` (`scripts/meta-assets.mjs` → `public/favicon.*`, `icon-*.png`, `site.webmanifest`, `og/*.jpg`) |
-| Cut out a find | `python scripts/cutout.py <name>[:k[:x,y;x,y]]` (`art/sources/<name>.png` → `art/<name>-cut.png`) |
+| Cut out a find | `python scripts/cutout.py --all` or `<name>[:k[:x,y;x,y]]` (`art/sources/<name>.png` → `art/<name>-cut.png`; 1024×1024, 84% fill, zero-halo) |
 | Phone versions of full-screen art | `bash scripts/gen-mobile-art.sh [story\|404]` (→ `art/sources/*-m.png`, then copy to `art/` and `npm run images`) |
+| Generate story audio stems (Lyria) | `npm run audio:lavra` (requires `GEMINI_API_KEY`; outputs `public/audio/lavra-*.mp3` + `manifest.json`) |
 
 Launch configs for agents with a preview tool: `.claude/launch.json` (`city-legends` → 5174, `city-legends-preview` → 5175).
 There is no linter or test runner yet; see §8 for how changes are verified.
@@ -52,7 +53,8 @@ index.html                 home page (markup + inline <head> mode bootstrap)
 about.html, 404.html       simple pages (no scroll scenes)
 more-pid-lavroyu.html      story «Море під Лаврою»
 src/home.js|home.css       home: gate scene (canvas), feature, catalog
-src/main.js|style.css      story engine + styles
+src/main.js|style.css      story engine + styles («Море під Лаврою»)
+src/story/                 reusable story modules: scroll, engine, quality, textures, atmosphere, audio, controls
 src/page.js|page.css       «Про проєкт» and 404
 src/base.css               shared tokens, reset, top bar (imported by home.css and page.css)
 src/foot.css               site footer, shared by all pages incl. stories (imported by base.css and style.css)
@@ -99,11 +101,11 @@ and programmatic jumps must land on the right frame. The story drives its sectio
 - The canvas pauses painting off-screen (IntersectionObserver) and caps pixel count (`D`); keep both.
 - Camera bounds and corridor zoom use smooth min/max (`smin`, `smax`, `pmax`) — hard `Math.min/max/clamp` there caused visible jerks.
   Scroll smoothing is time-based (`1 - exp(-dt/τ)`), not per-frame.
-- Wheel/trackpad scrolling is free (no scroll-jacking), but soft detents (Lenis `virtualScroll` → `wheelGuide`) stop a single gesture,
-  including trackpad inertia, exactly at the start of the announcement, «Наступна легенда» and the catalog; the next gesture (after a
-  short pause or in the other direction) continues. Do not swallow small deltas or block scrolling inside a section — readers must be able to
-  nudge the page. Touch devices get CSS `scroll-snap-type: y proximity` instead.
-  The teaser image and catalog cards have a light scrubbed zoom (transform only, content never hidden).
+- Wheel/trackpad scrolling is free (no scroll-jacking), with soft detents (Lenis `virtualScroll` → `wheelGuide`) stopping a single gesture
+  at the announcement, «Наступна легенда» and `#all`. Inside `.gate`, an idle-settle timer (`trySettle`, both desktop and touch) completes
+  mid-corridor rests smoothly to `0` or `st.end` so readers are never stranded in the empty tunnel; any user input cancels it immediately.
+  `g-corridor`/`g-corridor-m` preload in parallel with the exterior layers, `.feature__img` reveals via GPU `clip-path`, and `.beyond`/`#all`
+  have a light scrubbed zoom (transform only, content never hidden).
 
 **Phone hero (portrait, width/height ≤ 0.75 = `PORTRAIT`).** A separate vertical composition (`g-exterior-m`, planes `gm-plane-0N`,
 tunnel `g-corridor-m`) drawn by `paintM()`/`frameM()` in `home.js`: full-screen cover → zoom into the door (planes separate a little)
@@ -162,8 +164,9 @@ actions. Action plates (`.plate`) use the brand read-frame. Icons and social pre
 
 1. `npm run build` passes.
 2. Check every touched page in a real browser at **1440×900** and **375×812**, in scene mode and with `?static`: zero console errors, nothing overlapping.
-3. Scene debugging (home only for now): `?p=0.4` opens the gate scene at a progress; `?p=0.4&shot` freezes it (then `__p(0.6)` in the console);
-   `?holes` paints gaps between hero layers magenta. `?static` works on every page.
+3. Scene debugging:
+   - Home: `?p=0.4` opens the gate scene at a progress; `?p=0.4&shot` freezes it (then `__p(0.6)` in the console); `?holes` paints gaps between hero layers magenta; `?fps` shows the live FPS + quality tier HUD.
+   - Story: `?p=0.5`, `?sec=sea&p=0.5`, `?shot` (freezes time & exposes `__p(v, secId)`), `?fps` (shows live FPS + quality tier HUD). `?static` works on every page.
 4. For hero/art changes, also scrub the whole scroll and move the mouse to the screen edges (parallax extremes).
 5. Spec quality bar: 60 FPS on a mid-range phone, fast first frame (LCP image `eager` + `fetchpriority`), full story text in HTML,
    keyboard-reachable links, readable contrast. Verified so far: Chromium/Edge only; Safari and Firefox are untested.
@@ -183,7 +186,7 @@ Report honestly what was and was not verified.
 - Default branch `main`. `art/` (PNG masters, ~110 MB) is deliberately **not** in git — it lives only on the author's machine with a separate
   backup. Everything the site needs is committed: `public/art/` WebP and generated `src/hero-layers.json`. Never delete `art/` files:
   they cannot be restored from the repository.
-- Small focused commits with an imperative summary line; build output and generated WebP follow the source change in the same commit.
+- Small focused commits with an imperative summary line; build output and generated WebP follow the source change in the same commit. All git commit subjects and bodies are written in English.
 
 ## 11. Known gotchas
 

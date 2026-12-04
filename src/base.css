@@ -14,32 +14,44 @@
   --parch: #E6D4BB; /* папір панорами героя */
   --bronze: #BE996E;   /* орнаменти бренду на темному */
   --bronze-ink: #775739; /* орнаменти бренду на папері */
-  --base: clamp(1.15rem, 1.05rem + 0.45vw, 1.4rem);
+  --base: clamp(1.2rem, 1.12rem + 0.45vw, 1.45rem);
   --bar: 52px;
-  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .05 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--abyss); -webkit-text-size-adjust: 100%; scrollbar-width: none; }
+html { background: var(--abyss); -webkit-text-size-adjust: 100%; scrollbar-width: none; overscroll-behavior-y: none; }
 html::-webkit-scrollbar { display: none; }
 body {
   margin: 0; background: var(--abyss); color: var(--paper);
   font-family: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif; font-weight: 500;
-  font-size: var(--base); line-height: 1.5; overflow-x: hidden; text-wrap: pretty;
+  font-size: var(--base); line-height: 1.5; overflow-x: hidden; overscroll-behavior-y: none; text-wrap: pretty;
+}
+.skip-link {
+  position: fixed; left: 12px; top: -4em; z-index: 95; padding: .45em .95em;
+  background: var(--soot); color: var(--paper); font-family: 'Cormorant SC', serif;
+  font-size: max(14px, .72em); letter-spacing: .12em; text-decoration: none;
+  border: 1px solid rgba(190, 153, 110, .45); transition: top .2s;
+}
+.skip-link:focus-visible { top: 12px; outline: none; }
+.fps-hud {
+  position: fixed; left: 10px; bottom: 10px; z-index: 95; padding: 3px 8px;
+  font: 500 11px/1.4 ui-monospace, SFMono-Regular, monospace; color: var(--paper);
+  background: rgba(12, 18, 20, .78); border: 1px solid rgba(190, 153, 110, .35); pointer-events: none;
 }
 img { display: block; max-width: 100%; }
 picture { display: contents; } /* <x-img m=…>: обгортка для вертикальної версії не впливає на розкладку */
 .missing { visibility: hidden; }
 h1, h2, p, figure, ol, ul { margin: 0; padding: 0; }
 a { color: inherit; }
-.grain { position: fixed; inset: 0; pointer-events: none; z-index: 60; background-image: var(--noise); opacity: .14; }
+.grain { position: fixed; inset: 0; pointer-events: none; z-index: 60; background-image: var(--grain-tex, none); background-repeat: repeat; opacity: .5; }
+[data-q="low"] .grain { display: none; }
 
 /* ───────── верхня смуга ───────── */
 .bar {
   position: fixed; inset: 0 0 auto 0; height: var(--bar); z-index: 50;
   display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(1rem, 3vw, 2.4rem);
   color: var(--soot); font-family: 'Cormorant SC', serif; letter-spacing: .12em;
-  font-size: calc(var(--base) * .68); /* росте разом з основним кеглем: ~12.5 px на телефоні, ~15 px на широкому */
+  font-size: max(14px, calc(var(--base) * .68));
   transition: color .4s;
 }
 /* підкладка-туман під смугою: світла над папером, темна над підземеллям — текст читається над будь-яким кадром */
@@ -62,9 +74,9 @@ a { color: inherit; }
 
 /* посилання в шапці: без постійного підкреслення; лінія — лише в поточного розділу (aria-current) і при наведенні,
    виростає зліва направо й іде вправо, коли курсор відходить */
-.bar__link { position: relative; padding-bottom: 2px; }
+.bar__link { position: relative; padding: .4em 0; }
 .bar__link::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: currentColor;
+  content: ''; position: absolute; left: 0; right: 0; bottom: .25em; height: 1px; background: currentColor;
   transform: scaleX(0); transform-origin: right center; transition: transform .38s cubic-bezier(.2, .7, .2, 1);
 }
 .bar__link:hover::after, .bar__link:focus-visible::after { transform: scaleX(1); transform-origin: left center; }

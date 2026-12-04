@@ -19,7 +19,7 @@
 .intro__lead { font-style: italic; max-width: 32em; margin: 1.05em auto 0; font-size: clamp(1rem, min(1.55vw, 3.1svh), 1.45rem); line-height: 1.35; text-wrap: balance; }
 /* головна дія першого екрана: темна табличка з рамкою бренду «Читати» (бронза; кути зі зрізом — .plate у transitions.css) */
 .intro__read {
-  display: inline-flex; align-items: center; gap: .9em; margin-top: clamp(1rem, 3.4svh, 2rem);
+  display: inline-flex; align-items: center; gap: .9em; min-height: 44px; margin-top: clamp(1rem, 3.4svh, 2rem);
   padding: .78em 2em .84em; text-decoration: none; font-style: italic; color: var(--parch); background: #1b1612;
   font-size: clamp(1.05rem, min(1.5vw, 3.2svh), 1.45rem); letter-spacing: .01em;
   clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
@@ -46,14 +46,14 @@
 .feature__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .feature__text { max-width: 30rem; }
 /* підписи — в em від базового кегля (--base), щоб росли разом з екраном, а не застигали в 11 px */
-.feature__kicker { font-family: 'Cormorant SC', serif; letter-spacing: .26em; font-size: .64em; opacity: .8; margin-bottom: .45em; }
-.feature__place { font-family: 'Cormorant SC', serif; letter-spacing: .2em; font-size: .74em; color: var(--lamp); }
+.feature__kicker { font-family: 'Cormorant SC', serif; letter-spacing: .26em; font-size: max(14px, .68em); opacity: .8; margin-bottom: .45em; }
+.feature__place { font-family: 'Cormorant SC', serif; letter-spacing: .2em; font-size: max(14px, .74em); color: var(--lamp); }
 .feature__title { font-family: 'Cormorant SC', serif; font-weight: 500; font-size: clamp(2rem, 1.3rem + 2.6vw, 3.5rem); line-height: 1; margin: .3em 0 .45em; letter-spacing: .03em; }
 .feature__hook { font-style: italic; opacity: .92; }
 .feature__cta {
-  display: inline-flex; align-items: baseline; gap: .9em; margin-top: 1.3em; padding: .7em 1.5em .75em;
+  display: inline-flex; align-items: center; gap: .9em; min-height: 44px; margin-top: 1.3em; padding: .7em 1.5em .75em;
   border: 1px solid rgba(232, 169, 69, .7); border-radius: 999px; text-decoration: none; color: var(--paper);
-  font-family: 'Cormorant SC', serif; letter-spacing: .2em; font-size: .86rem;
+  font-family: 'Cormorant SC', serif; letter-spacing: .2em; font-size: max(15px, .82em);
   background: rgba(232, 169, 69, .08); transition: background .3s, border-color .3s, color .3s;
 }
 .feature__cta:hover, .feature__cta:focus-visible { background: var(--lamp); color: var(--soot); border-color: var(--lamp); outline: none; }
@@ -84,12 +84,12 @@ html:not(.fx) .bar { position: absolute; }
 .fx .gate__hint {
   position: absolute; left: 50%; bottom: calc(100lvh - 100svh + 2.6svh); transform: translateX(-50%); z-index: 2;
   /* на дрібній штриховці гравюри текст без підкладки губиться — тому невелика паперова плашка */
-  display: inline-flex; align-items: center; gap: .55em; text-decoration: none; white-space: nowrap;
-  padding: .42em 1.15em .46em; border-radius: 999px; color: var(--soot);
+  display: inline-flex; align-items: center; gap: .55em; min-height: 44px; text-decoration: none; white-space: nowrap;
+  padding: .5em 1.25em; border-radius: 999px; color: var(--soot);
   background: rgba(230, 212, 187, .9); border: 1px solid rgba(23, 19, 15, .22);
   box-shadow: 0 2px 16px rgba(23, 19, 15, .28);
   -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
-  font-family: 'Cormorant SC', serif; letter-spacing: .08em; font-size: clamp(.9rem, min(1.05vw, 2.2svh), 1.05rem);
+  font-family: 'Cormorant SC', serif; letter-spacing: .08em; font-size: max(14px, min(1.05vw, 2.2svh));
   transition: background-color .3s, border-color .3s;
 }
 .fx .gate__hint:hover, .fx .gate__hint:focus-visible { background: rgba(236, 226, 206, .97); border-color: var(--cinnabar); }
@@ -103,9 +103,9 @@ html:not(.fx) .bar { position: absolute; }
 }
 .fx .feature__art { width: auto; height: 100%; max-height: 46svh; max-width: 82vw; align-self: end; }
 .fx .feature__img {
-  --r: 118;
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--r) * 1% - 18%), transparent calc(var(--r) * 1%));
-  mask-image: linear-gradient(to bottom, #000 calc(var(--r) * 1% - 18%), transparent calc(var(--r) * 1%));
+  clip-path: inset(0% 0% 100% 0%);
+  opacity: 0;
+  will-change: clip-path, transform, opacity;
 }
 .fx .feature__text { will-change: transform, opacity; text-shadow: 0 1px 14px rgba(8, 6, 4, .85), 0 0 2px rgba(8, 6, 4, .6); }
 
@@ -150,7 +150,7 @@ html:not(.fx) .bar { position: absolute; }
 .beyond__img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
 @media (max-width: 699px) { .beyond__img { object-position: 50% 58%; } } /* вертикальна версія (g-beyond-m) — арка по центру */
 .beyond__text { position: relative; z-index: 2; padding: 0 1.4rem 6svh; margin: -10svh auto 0; text-align: center; max-width: 32rem; }
-.beyond__soon { margin-top: 1.2em; font-family: 'Cormorant SC', serif; letter-spacing: .22em; font-size: .66em; opacity: .7; }
+.beyond__soon { margin-top: 1.2em; font-family: 'Cormorant SC', serif; letter-spacing: .22em; font-size: max(14px, .7em); opacity: .82; }
 @media (min-width: 700px) {
   .beyond__pic { aspect-ratio: 1930 / 815; }
   .beyond__pic::after { inset: 0; height: auto; background: linear-gradient(to right, rgba(12, 18, 20, .55), transparent 42%), linear-gradient(transparent 72%, var(--abyss)); }
@@ -209,12 +209,4 @@ html:not(.fx) .bar { position: absolute; }
 
 /* «Наступні міста» — окремий блок після каталогу; заголовок — як у розділу «Усі легенди» */
 .next { padding: 10svh clamp(1rem, 4vw, 3rem) 14svh; text-align: center; background: var(--abyss); }
-.next__list { max-width: 44rem; margin: 1.4em auto 0; font-family: 'Cormorant SC', serif; letter-spacing: .1em; line-height: 2; opacity: .45; font-size: .98em; }
-
-
-/* ───────── дотик: м'які зупинки на анонсі, «Наступній легенді» й каталозі (лише якщо прокрутка вщухає поруч) ───────── */
-@media (hover: none) {
-  html.fx { scroll-snap-type: y proximity; }
-  .fx .gate { scroll-snap-align: end; }
-  .fx .beyond, .fx .all { scroll-snap-align: start; }
-}
+.next__list { max-width: 44rem; margin: 1.4em auto 0; font-family: 'Cormorant SC', serif; letter-spacing: .1em; line-height: 2; opacity: .68; font-size: .98em; }
