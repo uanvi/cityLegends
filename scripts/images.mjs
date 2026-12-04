@@ -48,7 +48,10 @@ for (const f of files) {
     const dst = path.join(out, `${name}-${w}.webp`);
     if (existsSync(dst) && (await stat(dst)).mtimeMs >= srcTime) { skipped++; continue; }
     if (existsSync(dst)) await unlink(dst);
-    await sharp(srcPath).resize({ width: w, withoutEnlargement: true }).webp({ quality: 80 }).toFile(dst);
+    const webpOpts = name.endsWith('-cut')
+      ? { quality: 90, alphaQuality: 98, effort: 6 }
+      : { quality: 80 };
+    await sharp(srcPath).resize({ width: w, withoutEnlargement: true }).webp(webpOpts).toFile(dst);
     done++;
   }
   if (ISOLATED.includes(name)) {
