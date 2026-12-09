@@ -1,0 +1,14 @@
+# Кешування в браузері для Cloudflare Workers (за замовчуванням там max-age=0, must-revalidate — тобто кожен перехід
+# перепитує всі файли). Файл потрапляє в dist/ і сам не віддається.
+
+# Файли збірки Vite мають хеш в імені (скрипти, стилі, шрифти) — можна кешувати назавжди
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Картинки без хешу в імені: день свіжими, далі тиждень показуємо з кешу й тихо оновлюємо
+/art/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/brand/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/og/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

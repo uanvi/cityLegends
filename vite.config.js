@@ -39,9 +39,38 @@ function noCrossoriginCss() {
   };
 }
 
+// Шрифти з @fontsource беруться з CSS, тож без підказки браузер дізнається про них пізно: текст спершу малюється запасним
+// шрифтом і «стрибає» при заміні (особливо помітно при переході між сторінками). Підставляємо <link rel=preload> для основних
+// гарнітур тих CSS, що підключені на сторінці: Garamond 500 (прямий і курсив) та Cormorant SC 500 (кирилиця + латиниця), лише woff2.
+function preloadFonts() {
+  const WANT = /cormorant-(garamond|sc)-(cyrillic|latin)-500-(normal|italic)-[\w-]+\.woff2$/;
+  return {
+    name: 'preload-fonts',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        if (!ctx.bundle) return html;
+        const fonts = new Set();
+        for (const [, href] of html.matchAll(/<link rel="stylesheet"[^>]*href="\.\/(assets\/[^"]+\.css)"/g)) {
+          const css = ctx.bundle[href];
+          if (!css || css.type !== 'asset') continue;
+          for (const [, f] of String(css.source).matchAll(/url\(([^)]*?\.woff2)\)/g)) {
+            const file = f.replace(/^["']|["']$/g, '').replace(/^\.\//, '');
+            if (WANT.test(file)) fonts.add(file.startsWith('assets/') ? file : `assets/${file.split('/').pop()}`);
+          }
+        }
+        if (!fonts.size) return html;
+        const tags = [...fonts].map((f) => `<link rel="preload" href="./${f}" as="font" type="font/woff2" crossorigin>`).join('\n  ');
+        return html.replace('</head>', `  ${tags}\n</head>`);
+      },
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
-  plugins: [xImg(), noCrossoriginCss()],
+  plugins: [xImg(), noCrossoriginCss(), preloadFonts()],
   server: { port: 5174, strictPort: true },
   preview: { port: 5175, strictPort: true },
   build: {
