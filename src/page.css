@@ -48,10 +48,28 @@ body.page { background: var(--parch); color: var(--soot); }
   -webkit-mask: url('./assets/ornaments/engraved-divider.svg') center / contain no-repeat; mask: url('./assets/ornaments/engraved-divider.svg') center / contain no-repeat; }
 .about__more h2 { font-family: 'Cormorant SC', serif; font-weight: 500; letter-spacing: .08em; font-size: 1.35em; margin: 2em 0 .5em; }
 .about__more h2:first-child { margin-top: 0; }
+/* «Контакти»: по центру під орнаментом, дія — темна табличка з рамкою бренду (як «Читати» на головній) */
+.about__more-in:has(.about__tg) { text-align: center; }
+.about__more-in:has(.about__tg) h2 { font-size: 1.7em; letter-spacing: .12em; margin-bottom: .6em; }
+.about__more-in:has(.about__tg) p { max-width: 22em; margin-inline: auto; font-size: 1.08em; line-height: 1.4; text-wrap: balance; }
+.about__tg {
+  display: inline-flex; align-items: baseline; gap: .7em; margin-top: 2.2rem; padding: .95em 2.1em 1em;
+  font-family: 'Cormorant SC', serif; letter-spacing: .16em; font-size: .95em; text-decoration: none; text-transform: none;
+  color: var(--paper); background: var(--soot);
+  clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
+  transition: background .3s, color .3s;
+}
+/* адреса — тихий підпис під кнопкою: звичайний регістр, курсив, щоб її можна було впізнати й скопіювати */
+.about__more-in:has(.about__tg) p.about__tg-url { margin-top: 1.1rem; font-size: .95em; font-style: italic; letter-spacing: .04em; opacity: .62; }
+.about__tg i { font-style: normal; transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+.about__tg:hover, .about__tg:focus-visible { background: #2A2118; color: var(--lamp); outline: none; }
+.about__tg:hover i, .about__tg:focus-visible i { transform: translateX(.25em); }
 .about__more ul { list-style: none; display: grid; gap: .65em; }
 .about__more li { padding-left: 1.3em; position: relative; }
 .about__more li::before { content: ''; position: absolute; left: 0; top: .72em; width: .55em; height: 1px; background: var(--clay); }
 .about__muted { opacity: .65; font-style: italic; }
+.about__more p a { color: inherit; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 1px; transition: color .3s; }
+.about__more p a:hover, .about__more p a:focus-visible { color: var(--clay); outline: none; }
 
 /* легкий наїзд на гравюру під час першого показу — лише якщо рух не вимкнено */
 @media (prefers-reduced-motion: no-preference) {
