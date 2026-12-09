@@ -6,7 +6,7 @@ Keep it current: when you change a command, a path or a convention, update this 
 
 ## 1. Project overview
 
-**«Дивопис» — легенди українських міст** (working name; domain `dyvopys.com.ua`, pending registration) — a visual-first anthology of Ukrainian city legends. Each legend is a hand-drawn
+**«Дивопис» — легенди українських міст** (working name; domain `dyvopys.com`, pending registration) — a visual-first anthology of Ukrainian city legends. Each legend is a hand-drawn
 scroll story: the reader scrolls and the scene moves with the text (layers, camera, light). Static site, no backend.
 
 - Home (`/`): engraved panorama → camera flies through a gate → corridor → announcement of the newest legend; below it, static sections
@@ -34,6 +34,8 @@ CI: `.github/workflows/build.yml` runs `npm ci && npm run build` on every push/P
 | Icons, manifest, social previews | `npm run meta` (`scripts/meta-assets.mjs` → `public/favicon.*`, `icon-*.png`, `site.webmanifest`, `og/*.jpg`) |
 | Cut out a find | `python scripts/cutout.py --all` or `<name>[:k[:x,y;x,y]]` (`art/sources/<name>.png` → `art/<name>-cut.png`; 1024×1024, 84% fill, zero-halo) |
 | Phone versions of full-screen art | `bash scripts/gen-mobile-art.sh [story\|404]` (→ `art/sources/*-m.png`, then copy to `art/` and `npm run images`) |
+| Public deploy (Cloudflare) | `npm run deploy` (build + `wrangler deploy -c wrangler.public.jsonc` → https://dyvopys.com; publishes — ask first) |
+| Analytics report | `npm run stats [-- days]` (needs `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` with Account Analytics: Read) |
 | Generate story audio stems (Lyria) | `npm run audio:lavra` (requires `GEMINI_API_KEY`; outputs `public/audio/lavra-*.mp3` + `manifest.json`) |
 
 Launch configs for agents with a preview tool: `.claude/launch.json` (`city-legends` → 5174, `city-legends-preview` → 5175).
@@ -142,7 +144,7 @@ actions. Action plates (`.plate`) use the brand read-frame. Icons and social pre
   `svh` for viewport heights; text sizes scale with `--base` (use `em`, not fixed `rem`, for small labels).
 - **Assets:** never hand-edit `public/art/` or `src/hero-layers.json`; change the source and regenerate. Paths stay relative (`./`, `art/`).
 - **Placeholders** («≈ 7 хв», upcoming-legend hooks) must stay visibly honest and marked in comments until the client provides content.
-- **Every page `<head>`:** title «… · Дивопис», description, `canonical` (`https://dyvopys.com.ua/…`), `robots`, `tdm-reservation`, icons, manifest, Open Graph + Twitter card (copy from an existing page).
+- **Every page `<head>`:** title «… · Дивопис», description, `canonical` (`https://dyvopys.com/…`), `robots`, `tdm-reservation`, icons, manifest, Open Graph + Twitter card (copy from an existing page).
 
 ## 7. Content and art rules
 
@@ -217,3 +219,13 @@ Short version of adding a legend (details in the skill):
 6. Home: add the catalog card (`#all`; states: `card--live` link · `card--soon` «Готується» = the announced next legend only · `card--planned` «Планується»); if it becomes the newest legend, update the gate `.feature`, the first-screen read button
    (`.intro__read` text and `href`) and move the previous one to «Наступна легенда»/catalog.
 7. Verify per §8.
+
+## 13. Public deploy and analytics (Cloudflare Workers)
+
+- Production is the Worker `dyvopys` (`wrangler.public.jsonc`): static `dist/` on custom domains `dyvopys.com` + `www.dyvopys.com`. Domain in meta/sitemap/llms is `dyvopys.com`.
+  Default `html_handling` 307-redirects `/x.html` → `/x`; canonical stays `…/x.html` (works, but keep in mind).
+- Analytics is first-party and anonymous: `src/analytics.js` (imported by every page entry) → `POST /api/e` → `worker/public.js` → Analytics Engine dataset `dyvopys_events`.
+  No cookies, no IDs, no IP/UA stored; off outside `dyvopys.com`, with DNT/GPC and with `?p=`/`?shot`. Events: view, depth (25/50/75/100), sec (story section id), end (`#last` reached = finished),
+  click, leave (engaged seconds). New story: give its sections `id`s and a final `#last` so the funnel and «дочитали» work. Do not add third-party analytics scripts.
+- Only `/api/*` runs the Worker (`run_worker_first`); everything else is served straight from assets.
+- Private preview (before-launch invite-only copy): Worker `dyvopys-preview` (`wrangler.jsonc`, `worker/preview-gate.js`, `npm run deploy:private`); `ACCESS_KEY` is a Worker secret, never in git. Keep its `robots.txt: Disallow /` policy separate from the public one.

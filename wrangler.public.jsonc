@@ -1,0 +1,25 @@
+// Публічний сайт https://dyvopys.com на Cloudflare Workers (лише статика з dist/, без воркера-замка).
+// Розгортання: npm run deploy (збірка + npx wrangler@4 deploy -c wrangler.public.jsonc). Закритий показ — wrangler.jsonc (dyvopys-preview).
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "dyvopys",
+  "compatibility_date": "2026-12-09",
+  // Приймач анонімної аналітики (/api/e), див. worker/public.js і src/analytics.js
+  "main": "worker/public.js",
+  "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "dyvopys_events" }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "dyvopys.com", "custom_domain": true },
+    { "pattern": "www.dyvopys.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Воркер потрібен лише для /api/*; уся статика йде напряму, без його запуску
+    "run_worker_first": ["/api/*"],
+    // 404.html віддається хостом для невідомих адрес (у ньому <base href="/">)
+    "not_found_handling": "404-page"
+  },
+  "observability": { "enabled": false }
+}

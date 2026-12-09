@@ -1,0 +1,19 @@
+// Закритий показ на Cloudflare Workers (доступ лише за посиланням-запрошенням) — див. worker/preview-gate.js.
+// Розгортання: npm run deploy:private. Секрет ACCESS_KEY задається окремо: npx wrangler secret put ACCESS_KEY
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "dyvopys-preview",
+  "main": "worker/preview-gate.js",
+  "compatibility_date": "2026-11-13",
+  "workers_dev": true,
+  // Адреси окремих версій (<версія>-dyvopys-preview….workers.dev) не потрібні
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Воркер перевіряє доступ перед КОЖНИМ файлом, інакше статика віддавалася б усім
+    "run_worker_first": true,
+    "not_found_handling": "404-page"
+  },
+  "observability": { "enabled": false }
+}

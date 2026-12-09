@@ -6,6 +6,7 @@ import '@fontsource/cormorant-garamond/cyrillic-500-italic.css';
 import '@fontsource/cormorant-sc/latin-500.css';
 import '@fontsource/cormorant-sc/cyrillic-500.css';
 import './page.css';
+import './analytics.js';
 import { softAnchors } from './anchors.js';
 import { grainTexture } from './story/textures.js';
 

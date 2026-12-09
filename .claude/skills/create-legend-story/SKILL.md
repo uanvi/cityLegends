@@ -177,7 +177,7 @@ description: Створити нову скрол-історію (легенду
 - Якщо це нова легенда — онови анонс у брамі (`.feature`), **кнопку прямого входу на першому екрані** (`.intro__read`:
   «Читати «Назва» →» і її `href`) і перенеси попередню легенду в «Наступну легенду»/каталог.
 - `<head>`: `<title>Назва — Місце, вік · Дивопис</title>`, `description` (без вигаданих фактів), `canonical`
-  `https://dyvopys.com.ua/<slug>.html`, `robots`, `tdm-reservation`, іконки, manifest, Open Graph і Twitter-картка — скопіюй блок з наявної сторінки.
+  `https://dyvopys.com/<slug>.html`, `robots`, `tdm-reservation`, іконки, manifest, Open Graph і Twitter-картка — скопіюй блок з наявної сторінки.
 - Прев'ю 1200×630: додай кадр у `scripts/meta-assets.mjs` (`og('<код>-01-title.png', '<slug>.jpg', cx, cy)`) → `npm run meta`.
 - Новий `<url>` у `public/sitemap.xml` і рядок у `public/llms.txt` (назва, місто й рік, одне речення, джерело переказу).
 - Кінцівка: колофон (`section.colophon`) — **лише** джерело переказу одним рядком, «← Усі легенди» й анонс наступної легенди.

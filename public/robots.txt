@@ -1,5 +1,5 @@
-# Дивопис — dyvopys.com.ua
-# Умови використання матеріалів: https://dyvopys.com.ua/llms.txt (розділ «Умови»)
+# Дивопис — dyvopys.com
+# Умови використання матеріалів: https://dyvopys.com/llms.txt (розділ «Умови»)
 
 # Пошукові системи, ШІ-пошук і агенти, яких викликає користувач (OAI-SearchBot, ChatGPT-User, Claude-SearchBot,
 # Claude-User, PerplexityBot, Perplexity-User тощо), — можна все: сайт має знаходитися й цитуватися з посиланням.
@@ -25,4 +25,4 @@ User-agent: Omgilibot
 User-agent: Timpibot
 Disallow: /
 
-Sitemap: https://dyvopys.com.ua/sitemap.xml
+Sitemap: https://dyvopys.com/sitemap.xml

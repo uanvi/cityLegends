@@ -2,15 +2,15 @@
 <!-- Нова сторінка → новий <url> тут (див. скіл create-legend-story). -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://dyvopys.com.ua/</loc>
+    <loc>https://dyvopys.com/</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://dyvopys.com.ua/more-pid-lavroyu.html</loc>
+    <loc>https://dyvopys.com/more-pid-lavroyu.html</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://dyvopys.com.ua/about.html</loc>
+    <loc>https://dyvopys.com/about.html</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
 </urlset>

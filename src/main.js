@@ -10,6 +10,7 @@ import '@fontsource/cormorant-sc/latin-500.css';
 import '@fontsource/cormorant-sc/cyrillic-500.css';
 import 'lenis/dist/lenis.css';
 import './style.css';
+import './analytics.js';
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
