@@ -13,3 +13,4 @@ Thumbs.db
 # Cloudflare (wrangler): локальний стан і секрети
 .wrangler/
 .dev.vars*
+__pycache__/
