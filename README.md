@@ -45,6 +45,7 @@ npm run meta       # іконки, site.webmanifest і прев'ю для соц
 ```
 art/            PNG-майстри, що йдуть на сайт (npm run images → public/art/<назва>-900|1800.webp) — лише локально, не в git
 art/sources/    джерела, що на сайт не йдуть: знахідки на білому (для scripts/cutout.py)
+art/telegram/   картинки для анонсів у Telegram і соцмережах — на сайт не йдуть (не класти в корінь art/)
 art/Hero/       джерела героя: чисті вирізки шарів, макет Hero.png, registration.json
 public/art/     згенеровані webp — не редагувати вручну
 ```

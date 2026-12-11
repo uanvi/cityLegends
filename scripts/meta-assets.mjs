@@ -39,6 +39,12 @@ await writeFile(path.join(pub, 'site.webmanifest'), JSON.stringify({
   ],
 }, null, 2) + '\n');
 
+// ── знак для прев'ю: brand/social-lockup-*.svg (монограма «Д» — перша літера, далі «ивопис»; під ним гасло) ──
+// viewBox 620×223, вміст займає x 39.7…580.3, y 33…190.1 (одиниці viewBox) — звідси зсуви нижче
+const LOCK_W = 734, LOCK_K = LOCK_W / 620; // вміст ≈ 640 px завширшки
+const brandMark = (ink) => sharp(brand(`brand/social-lockup-${ink ? 'ink' : 'ivory'}.svg`), { density: 72 * 2 * LOCK_K })
+  .resize({ width: LOCK_W }).png().toBuffer();
+
 // ── прев'ю 1200×630 (1.905:1): кадр навколо головного об'єкта сторінки; для сторінок сайту — зі знаком «Дивопис» ──
 async function og(src, out, cx, cy, zoom = 1, lockup = null) {
   const im = sharp(art(src));
@@ -53,16 +59,15 @@ async function og(src, out, cx, cy, zoom = 1, lockup = null) {
     const veil = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#E6D4BB" stop-opacity=".96"/><stop offset=".34" stop-color="#E6D4BB" stop-opacity=".8"/><stop offset=".52" stop-color="#E6D4BB" stop-opacity="0"/></linearGradient></defs>
       <rect width="1200" height="630" fill="url(#g)"/></svg>`);
-    const mark = await sharp(brand('brand/social-lockup-ink.png')).resize({ width: 520 }).toBuffer();
-    frame = await sharp(frame).composite([{ input: veil }, { input: mark, left: 340, top: 34 }]).png().toBuffer();
+    const mark = await brandMark(true); // верх вмісту — на 47 px
+    frame = await sharp(frame).composite([{ input: veil }, { input: mark, left: (1200 - LOCK_W) >> 1, top: Math.round(47 - 33 * LOCK_K) }]).png().toBuffer();
   } else if (lockup) {
     // темна смуга знизу, знак слоновою кісткою по центру нижньої половини
     const shade = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
       <stop offset=".25" stop-color="#101415" stop-opacity="0"/><stop offset=".62" stop-color="#101415" stop-opacity=".78"/><stop offset="1" stop-color="#101415" stop-opacity=".94"/></linearGradient></defs>
       <rect width="1200" height="630" fill="url(#g)"/></svg>`);
-    const mark = await sharp(brand('brand/social-lockup-ivory.png')).resize({ width: 640 }).toBuffer();
-    const { height: mh } = await sharp(mark).metadata();
-    frame = await sharp(frame).composite([{ input: shade }, { input: mark, left: 280, top: 630 - mh - 48 }]).png().toBuffer();
+    const mark = await brandMark(false); // низ гасла — на 572 px
+    frame = await sharp(frame).composite([{ input: shade }, { input: mark, left: (1200 - LOCK_W) >> 1, top: Math.round(572 - 190.1 * LOCK_K) }]).png().toBuffer();
   }
   await sharp(frame).jpeg({ quality: 84, mozjpeg: true }).toFile(path.join(pub, 'og', out));
 }
