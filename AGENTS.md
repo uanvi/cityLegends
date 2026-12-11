@@ -34,7 +34,7 @@ CI: `.github/workflows/build.yml` runs `npm ci && npm run build` on every push/P
 | Icons, manifest, social previews | `npm run meta` (`scripts/meta-assets.mjs` → `public/favicon.*`, `icon-*.png`, `site.webmanifest`, `og/*.jpg`) |
 | Cut out a find | `python scripts/cutout.py --all` or `<name>[:k[:x,y;x,y]]` (`art/sources/<name>.png` → `art/<name>-cut.png`; 1024×1024, 84% fill, zero-halo) |
 | Phone versions of full-screen art | `bash scripts/gen-mobile-art.sh [story\|404]` (→ `art/sources/*-m.png`, then copy to `art/` and `npm run images`) |
-| Public deploy (Cloudflare) | `npm run deploy` (build + `wrangler deploy -c wrangler.public.jsonc` → https://dyvopys.com; publishes — ask first; only from branch `dev`, see §10) |
+| Public deploy (Cloudflare) | `npm run deploy` (build + `wrangler deploy -c wrangler.public.jsonc` → https://dyvopys.com; publishes — ask first; `scripts/deploy-guard.mjs` refuses unless on a clean `dev`, see §10) |
 | Analytics report | `npm run stats [-- days]` (needs `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` with Account Analytics: Read) |
 | Generate story audio stems (Lyria) | `npm run audio:lavra` (requires `GEMINI_API_KEY`; outputs `public/audio/lavra-*.mp3` + `manifest.json`) |
 
@@ -132,7 +132,7 @@ smooth scrolling (it would fast-forward the gate scene). Cards and the read butt
 `public/brand/header-ivory.svg`. Two monogram finishes: **engraved** (hairline cuts, from `brand/social-lockup-*.svg`) only where the
 monogram is large (≳ 80–100 px tall: social previews, covers, print); **plain** everywhere small (header, footer, favicon, icons) —
 sub-pixel hairlines turn to grey mush there. Ornaments are bronze: `--bronze` on dark, `--bronze-ink` on paper; the lamp colour stays for light and
-actions. Action plates (`.plate`) use the brand read-frame. Icons and social previews come from `npm run meta` (brand set + art).
+actions. Action plates (`.plate`) use the brand read-frame. Icons and social previews come from `npm run meta` (brand set + art). Social networks cache previews by URL: after regenerating an `og/*.jpg`, bump its `?v=N` in that page's `og:image`.
 
 **Images.** Write `<x-img n="name" w h class alt sizes [eager] [alpha]>` in HTML; the Vite plugin expands it to `<img srcset>` pointing at
 `public/art/<name>-900|1800.webp`. `alpha` selects the `-a` variant (see `ISOLATED` in `scripts/images.mjs`).

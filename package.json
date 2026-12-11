@@ -11,7 +11,7 @@
     "images": "node scripts/images.mjs",
     "stats": "node scripts/stats.mjs",
     "deploy:private": "vite build && npx --yes wrangler@4 deploy",
-    "deploy": "vite build && npx --yes wrangler@4 deploy -c wrangler.public.jsonc",
+    "deploy": "node scripts/deploy-guard.mjs && vite build && npx --yes wrangler@4 deploy -c wrangler.public.jsonc",
     "hero": "python scripts/hero-compose.py && node scripts/images.mjs",
     "meta": "node scripts/meta-assets.mjs",
     "audio:lavra": "node scripts/gen-audio-lavra.mjs"
