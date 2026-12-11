@@ -66,10 +66,14 @@
         <i class="gate__fade" aria-hidden="true"></i><!-- коридор іде в темряву → з неї виринає арка наступної легенди -->
 
         <div class="intro">
+          <p class="intro__eyebrow"><span></span> Візуальна антологія · Україна <span></span></p>
           <h1 class="intro__h1">Легенди <span>українських міст</span></h1>
           <p class="intro__lead">Під кожним містом є історія, яку досі переповідають пошепки.</p>
-          <!-- прямий вхід у найновішу легенду; з кожною новою історією оновлювати разом з анонсом .feature -->
-          <a class="intro__read plate" href="./more-pid-lavroyu.html" data-dive><span>Читати «Море під Лаврою»</span><i aria-hidden="true">→</i></a>
+          <div class="intro__actions">
+            <!-- прямий вхід у найновішу легенду; з кожною новою історією оновлювати разом з анонсом .feature -->
+            <a class="intro__read plate" href="./more-pid-lavroyu.html" data-dive><span>Читати «Море під Лаврою»</span><i aria-hidden="true">↗</i></a>
+            <a class="intro__browse" href="#all">Переглянути всі історії <span aria-hidden="true">↓</span></a>
+          </div>
         </div>
         <!-- тиха підказка біля брами: прокрутка й так веде крізь неї; клік (і клавіатура) запускає той самий проліт -->
         <a class="gate__hint" href="#kyiv" data-descend><span>Гортайте, щоб увійти</span><i aria-hidden="true">↓</i></a>
@@ -102,7 +106,9 @@
 
     <!-- ═════ Каталог ═════ -->
     <section class="all" id="all" aria-labelledby="all-h">
+      <p class="section-eyebrow">Мапа оповідей</p>
       <h2 class="all__h" id="all-h">Усі легенди</h2>
+      <p class="all__intro">Відкрийте історію — або залиште її на потім.</p>
       <!-- стани карток: card--live (доступна, посилання) · card--soon «Готується» (анонсована як наступна) · card--planned «Планується» -->
       <ul class="cards">
         <li class="card card--live">
@@ -141,8 +147,11 @@
     </section>
 
     <section class="next" aria-labelledby="next-h">
-      <h2 class="next__h" id="next-h">Наступні міста</h2>
-      <p class="next__list">Конотоп · Одеса · Чернівці · Харків · Кременець · Овруч · Мангуп · Івано-Франківськ · Бердичів · Дрогобич · Маріуполь · Чернігів · Вінниця · Умань · Луцьк · Дніпро · Чигирин · Хотин</p>
+      <p class="section-eyebrow">Далі на мапі</p>
+      <h2 class="next__h" id="next-h">Міста, що чекають на свою легенду</h2>
+      <div class="next__list" aria-label="Міста майбутніх історій">
+        <span>Конотоп</span><span>Одеса</span><span>Чернівці</span><span>Харків</span><span>Кременець</span><span>Овруч</span><span>Мангуп</span><span>Івано-Франківськ</span><span>Бердичів</span><span>Дрогобич</span><span>Маріуполь</span><span>Чернігів</span><span>Вінниця</span><span>Умань</span><span>Луцьк</span><span>Дніпро</span><span>Чигирин</span><span>Хотин</span>
+      </div>
     </section>
   </main>
 

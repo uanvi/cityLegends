@@ -71,8 +71,8 @@ function preloadFonts() {
 export default defineConfig({
   base: './',
   plugins: [xImg(), noCrossoriginCss(), preloadFonts()],
-  server: { port: 5174, strictPort: true },
-  preview: { port: 5175, strictPort: true },
+  server: { port: 5174, strictPort: true, allowedHosts: ['.e2b.app'] },
+  preview: { port: 5175, strictPort: true, allowedHosts: ['.e2b.app'] },
   build: {
     target: 'es2020', chunkSizeWarningLimit: 600,
     rollupOptions: { input: { home: 'index.html', story: 'more-pid-lavroyu.html', about: 'about.html', notFound: '404.html' } },
