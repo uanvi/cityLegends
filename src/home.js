@@ -138,8 +138,31 @@ function frame(w, h, p) {
 // браму в потрібний кадр, щоб після затемнення камера не «доїжджала» згладжуванням.
 let jumpTo = null, afterJump = null;
 softAnchors({ jump: (y) => (jumpTo ? jumpTo(y) : window.scrollTo({ top: y, behavior: 'instant' })), after: (y) => afterJump?.(y) });
+initArchive();
 
 if (root.classList.contains('fx')) init();
+
+function initArchive() {
+  const cards = $$('.card[data-status]');
+  const filters = $$('.archive__filter');
+  if (!cards.length || !filters.length) return;
+
+  const setFilter = (value) => {
+    filters.forEach((button) => {
+      const active = button.dataset.filter === value;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    cards.forEach((card) => {
+      card.hidden = value !== 'all' && (value === 'open' ? card.dataset.status !== 'open' : card.dataset.status === 'open');
+    });
+    if (root.classList.contains('fx')) requestAnimationFrame(() => ScrollTrigger.refresh());
+  };
+
+  filters.forEach((button) => button.addEventListener('click', () => setFilter(button.dataset.filter)));
+  // Піни атласу ведуть до карток; повертаємо весь архів перед переходом, якщо користувач лишив фільтр.
+  $$('.atlas__pin').forEach((pin) => pin.addEventListener('click', () => setFilter('all')));
+}
 
 function init() {
   gsap.registerPlugin(ScrollTrigger);
@@ -503,6 +526,7 @@ function init() {
     if (!visible && Math.abs(cur - lastRenderedCur) < 1e-5) return;
     lastRenderedCur = cur;
 
+    gate.style.setProperty('--portal', String(smooth(0, 0.15, p)));
     const io = 1 - smooth(0.01, PH.intro1, p);
     intro.style.opacity = String(io);
     intro.style.transform = `translate3d(0, ${-smooth(0, 0.25, p) * H * 0.14}px, 0)`;

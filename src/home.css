@@ -1,446 +1,407 @@
-/* ───────────── Головна: «Брама» ─────────────
-   Гравюра-панорама країни (Львів · брама · Кам'янець · Лавра) з паралаксом шарів → камера входить у браму →
-   коридор із ліхтарем → анонс нової легенди. Далі — статичні розділи. Без .fx — звичайна сторінка. */
-
+/* ─────────── Дивопис · головна як жива мапа легенд ─────────── */
 @import './base.css';
 
-/* ───────── брама (статична версія = звичайний потік) ───────── */
-.gate { position: relative; background: var(--parch); }
-.gate__stage { position: relative; display: flex; flex-direction: column; }
-.gate__scene, .gate__fade { display: none; }
-.gate__still { order: 1; width: 100%; height: auto; }
+:root { --bar: 64px; }
+html { scroll-behavior: auto; }
+body { background: var(--abyss); }
+.grain { z-index: 40; }
 
-.intro { position: relative; text-align: center; color: var(--soot); padding: calc(var(--bar) + 6svh) 1.2rem 4svh; }
-.intro__h1 {
-  font-family: 'Cormorant SC', serif; font-weight: 500; line-height: .92; letter-spacing: .015em;
-  font-size: clamp(3.3rem, min(8vw, 13.5svh), 8.6rem);
+/* ─────────── 01 · Поріг: спершу ілюстрація, потім гравюра оживає під скролом ─────────── */
+.gate { position: relative; background: var(--abyss); color: var(--paper); }
+.gate__stage {
+  position: relative;
+  min-height: 100svh;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+  background: #111715;
 }
-.intro__h1 span { display: block; margin-top: .5em; font-size: .29em; letter-spacing: .34em; padding-left: .34em; line-height: 1.2; }
-.intro__lead { font-style: italic; max-width: 32em; margin: 1.05em auto 0; font-size: clamp(1rem, min(1.55vw, 3.1svh), 1.45rem); line-height: 1.35; text-wrap: balance; }
-/* головна дія першого екрана: темна табличка з рамкою бренду «Читати» (бронза; кути зі зрізом — .plate у transitions.css) */
-.intro__read {
-  display: inline-flex; align-items: center; gap: .9em; min-height: 44px; margin-top: clamp(1rem, 3.4svh, 2rem);
-  padding: .78em 2em .84em; text-decoration: none; font-style: italic; color: var(--parch); background: #1b1612;
-  font-size: clamp(1.05rem, min(1.5vw, 3.2svh), 1.45rem); letter-spacing: .01em;
-  clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
-  transition: background-color .3s;
+.gate__stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(8, 13, 13, .87) 0%, rgba(8, 13, 13, .67) 34%, rgba(8, 13, 13, .12) 71%, rgba(8, 13, 13, .05) 100%),
+    linear-gradient(0deg, rgba(8, 13, 13, .55), transparent 28%);
 }
-.intro__read i { font-style: normal; transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
-.intro__read:hover, .intro__read:focus-visible { background: #120f0c; }
-.intro__read:hover i, .intro__read:focus-visible i { transform: translateX(.3em); }
-.intro__read:focus-visible { outline: none; background: #0b0907; }
-.intro__read:focus-visible::before { filter: brightness(1.35); }
+.gate__cover {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 52%;
+  transform: scale(1.035);
+  will-change: opacity, transform;
+  opacity: calc(1 - var(--portal, 0));
+  filter: saturate(.84) contrast(1.06);
+}
+.gate__still, .gate__scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gate__still { display: none; }
+.gate__scene { display: none; }
+.gate__fade { display: none; }
 
-/* підказка біля брами — лише в сцені; у статичній статті брами-сцени немає */
-.gate__hint { display: none; }
-
-.feature {
-  order: 2; display: grid; justify-items: center; gap: 1rem; text-align: center;
-  padding: 10svh 1.4rem 12svh; background: var(--abyss); color: var(--paper);
-}
-.feature__art { position: relative; width: min(74vw, 420px); aspect-ratio: 1; }
-.feature__glow {
-  position: absolute; inset: -16%; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(232, 169, 69, .36), rgba(232, 169, 69, .12) 45%, transparent 100%);
-}
-.feature__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.feature__text { max-width: 30rem; }
-/* підписи — в em від базового кегля (--base), щоб росли разом з екраном, а не застигали в 11 px */
-.feature__kicker { font-family: 'Cormorant SC', serif; letter-spacing: .26em; font-size: max(14px, .68em); opacity: .8; margin-bottom: .45em; }
-.feature__place { font-family: 'Cormorant SC', serif; letter-spacing: .2em; font-size: max(14px, .74em); color: var(--lamp); }
-.feature__title { font-family: 'Cormorant SC', serif; font-weight: 500; font-size: clamp(2rem, 1.3rem + 2.6vw, 3.5rem); line-height: 1; margin: .3em 0 .45em; letter-spacing: .03em; }
-.feature__hook { font-style: italic; opacity: .92; }
-.feature__cta {
-  display: inline-flex; align-items: center; gap: .9em; min-height: 44px; margin-top: 1.3em; padding: .7em 1.5em .75em;
-  border: 1px solid rgba(232, 169, 69, .7); border-radius: 999px; text-decoration: none; color: var(--paper);
-  font-family: 'Cormorant SC', serif; letter-spacing: .2em; font-size: max(15px, .82em);
-  background: rgba(232, 169, 69, .08); transition: background .3s, border-color .3s, color .3s;
-}
-.feature__cta:hover, .feature__cta:focus-visible { background: var(--lamp); color: var(--soot); border-color: var(--lamp); outline: none; }
-.feature__time { opacity: .65; letter-spacing: .1em; }
-
-.dive { position: fixed; inset: 0; z-index: 70; background: var(--paper); clip-path: circle(0 at 50% 50%); pointer-events: none; }
-html:not(.fx) .bar { position: absolute; }
-
-/* ───────── брама: сцена (.fx) ───────── */
-/* 100svh екрана + 255svh прокрутки (= 280svh × FLOW_C з home.js: частину проходу коридором прибрано) */
-.fx .gate { height: 355svh; }
-/* Сцена на ВЕЛИКИЙ вьюпорт (lvh): на телефоні адресний рядок ховається під час прокрутки, екран стає вищим —
-   і при 100svh під сценою проступала світла смуга фону. Висота сцени при цьому стала, тож полотно не перемальовується
-   на кожне ховання рядка; текст (анонс) тримаємо у гарантовано видимій частині — 100svh згори. */
-.fx .gate__stage { display: block; position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; background: var(--parch); }
-/* перший кадр до готовності полотна — та сама геометрія, що й frame(w, h, 0) у home.js (h — висота сцени, тобто lvh) */
-.fx .gate__still { position: absolute; bottom: 0; left: 50%; width: max(100%, 62vh * 1930 / 815); width: max(100%, 62lvh * 1930 / 815); height: auto; max-width: none; transform: translateX(-50%); }
-.fx .gate__scene { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s ease; }
-.fx .gate.is-live .gate__scene { opacity: 1; }
-.fx .gate.is-live .gate__still { visibility: hidden; transition: visibility 0s .6s; }
-/* наприкінці секції низ кадру тоне в темряві — шов із «Наступною легендою» зникає */
-.fx .gate__fade {
-  display: block; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; pointer-events: none; opacity: 0;
-  background: linear-gradient(to bottom, rgba(12, 18, 20, 0), rgba(12, 18, 20, .75) 55%, var(--abyss));
-}
-.fx .intro { position: absolute; left: 0; right: 0; top: calc(var(--bar) + 1.5svh); padding: 0 1.2rem; will-change: transform, opacity; }
-/* тиха підказка внизу видимої частини екрана (сцена має висоту lvh, видимо щонайменше svh) */
-.fx .gate__hint {
-  position: absolute; left: 50%; bottom: calc(100lvh - 100svh + 2.6svh); transform: translateX(-50%); z-index: 2;
-  /* на дрібній штриховці гравюри текст без підкладки губиться — тому невелика паперова плашка */
-  display: inline-flex; align-items: center; gap: .55em; min-height: 44px; text-decoration: none; white-space: nowrap;
-  padding: .5em 1.25em; border-radius: 999px; color: var(--soot);
-  background: rgba(230, 212, 187, .9); border: 1px solid rgba(23, 19, 15, .22);
-  box-shadow: 0 2px 16px rgba(23, 19, 15, .28);
-  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
-  font-family: 'Cormorant SC', serif; letter-spacing: .08em; font-size: max(14px, min(1.05vw, 2.2svh));
-  transition: background-color .3s, border-color .3s;
-}
-.fx .gate__hint:hover, .fx .gate__hint:focus-visible { background: rgba(236, 226, 206, .97); border-color: var(--cinnabar); }
-.fx .gate__hint:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
-.fx .gate__hint i { font-style: normal; line-height: 1; animation: nudge 2.4s ease-in-out infinite; }
-@keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(.28em); } }
-
-.fx .feature {
-  position: absolute; inset: 0 0 auto; height: 100svh; padding: calc(var(--bar) + 3svh) 1.4rem 5svh; background: none;
-  grid-template-rows: minmax(0, 1fr) auto; align-content: center; gap: .6rem; visibility: hidden;
-}
-.fx .feature__art { width: auto; height: 100%; max-height: 46svh; max-width: 82vw; align-self: end; }
-.fx .feature__img {
-  clip-path: inset(0% 0% 100% 0%);
-  opacity: 0;
-  will-change: clip-path, transform, opacity;
-}
-.fx .feature__text { will-change: transform, opacity; text-shadow: 0 1px 14px rgba(8, 6, 4, .85), 0 0 2px rgba(8, 6, 4, .6); }
-
-/* портрет: панорама стоїть на низу кадру (80% висоти), над нею — небо-папір (має збігатися з frame() у home.js) */
-@media (max-aspect-ratio: 1 / 1) {
-  .fx .gate__still { width: max(100%, 80vh * 1930 / 815); width: max(100%, 80lvh * 1930 / 815); transform: translateX(-50.52%); }
-}
-/* телефон (вужче за 3:4): окрема вертикальна панорама на весь екран — має збігатися з frameM(…, 0) і PORTRAIT у home.js */
-@media (max-aspect-ratio: 3 / 4) {
-  .fx .gate__still { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; transform: none; }
-}
-@media (min-width: 900px), (min-aspect-ratio: 1 / 1) {
-  .fx .intro { top: calc(var(--bar) + 2.5svh); }
-  .fx .feature {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); grid-template-rows: 1fr; align-items: center;
-    text-align: left; column-gap: 4vw; padding: calc(var(--bar) + 2svh) 8vw 4svh;
-  }
-  .fx .feature__art { height: auto; width: min(38vw, 64svh); max-height: none; justify-self: end; align-self: center; }
-  .fx .feature__text { justify-self: start; }
-}
-/* низькі екрани */
-@media (max-height: 700px) and (max-aspect-ratio: 1 / 1) {
-  .fx .feature { gap: .3rem; }
-  .fx .feature__title { font-size: 1.8rem; margin: .25em 0 .3em; }
-  .fx .feature__hook { font-size: .92em; line-height: 1.4; }
-  .fx .feature__cta { margin-top: .8em; }
-}
-@media (max-height: 560px) and (min-aspect-ratio: 1 / 1) {
-  .intro__h1 { font-size: clamp(2.2rem, 12svh, 4rem); }
-  .intro__lead { margin-top: .6em; }
-}
-
-/* ───────── наступна легенда (статично) ───────── */
-.beyond { position: relative; background: var(--abyss); color: var(--paper); }
-.beyond__pic { position: relative; aspect-ratio: 4 / 5; overflow: hidden; }
-/* арка виринає з темряви коридору: верх зображення починається з того ж кольору, яким закінчилась брама */
-.beyond__pic::before {
-  content: ''; position: absolute; inset: 0 0 auto; height: 40%; z-index: 1; pointer-events: none;
-  background: linear-gradient(var(--abyss), rgba(12, 18, 20, .6) 35%, rgba(12, 18, 20, 0));
-}
-.beyond__pic::after { content: ''; position: absolute; inset: auto 0 0; height: 35%; background: linear-gradient(transparent, var(--abyss)); pointer-events: none; }
-.beyond__img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
-@media (max-width: 699px) { .beyond__img { object-position: 50% 58%; } } /* вертикальна версія (g-beyond-m) — арка по центру */
-.beyond__text { position: relative; z-index: 2; padding: 0 1.4rem 6svh; margin: -10svh auto 0; text-align: center; max-width: 32rem; }
-.beyond__soon { margin-top: 1.2em; font-family: 'Cormorant SC', serif; letter-spacing: .22em; font-size: max(14px, .7em); opacity: .82; }
-@media (min-width: 700px) {
-  .beyond__pic { aspect-ratio: 1930 / 815; }
-  .beyond__pic::after { inset: 0; height: auto; background: linear-gradient(to right, rgba(12, 18, 20, .55), transparent 42%), linear-gradient(transparent 72%, var(--abyss)); }
-  .beyond__img { object-position: 50% 50%; }
-  .beyond__text { position: absolute; left: 5vw; top: 50%; transform: translateY(-50%); width: min(32vw, 30rem); margin: 0; padding: 0; text-align: left; }
-}
-
-/* ───────── каталог ───────── */
-/* «Усі легенди» займає повний екран: заголовок і картки по центру, згори — запас під верхню смугу */
-.all {
-  position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
-  padding: calc(var(--bar) + 4svh) clamp(1rem, 4vw, 3rem) 6svh; background: var(--abyss);
-}
-.all > .cards { width: 100%; }
-/* на низьких широких екранах знахідки обмежені висотою, щоб блок не виходив за екран */
-@media (min-width: 900px) { .all .card__art { width: min(100%, 30svh); } }
-.all__h::before, .next__h::before { content: ''; display: block; margin: 0 auto .55em; width: min(168px, 46vw); aspect-ratio: 4; background: var(--bronze);
-  -webkit-mask: url('./assets/ornaments/section-opener.svg') center / contain no-repeat; mask: url('./assets/ornaments/section-opener.svg') center / contain no-repeat; }
-.all__h, .next__h { font-family: 'Cormorant SC', serif; font-weight: 500; text-align: center; letter-spacing: .12em; font-size: clamp(1.8rem, 1.3rem + 2vw, 2.8rem); }
-.cards {
-  list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.2rem 1rem;
-  max-width: 76rem; margin: 6svh auto 0;
-}
-.card, .card__a { display: grid; justify-items: center; text-align: center; text-decoration: none; gap: .3rem; }
-.card__art { position: relative; width: 100%; aspect-ratio: 1; margin-bottom: .4rem; }
-.card__art::before {
-  content: ''; position: absolute; inset: -6%; border-radius: 50%; opacity: .35; transition: opacity .5s;
-  background: radial-gradient(closest-side, rgba(232, 169, 69, .4), rgba(232, 169, 69, .1) 50%, transparent);
-}
-.card__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
-/* відгук на наведення — лише в карток-посилань; майбутні легенди спокійно стоять на полиці */
-.card__a:hover .card__art::before, .card__a:focus-visible .card__art::before { opacity: 1; }
-.card__a:hover .card__img, .card__a:focus-visible .card__img { transform: translateY(-4%) scale(1.04); }
-.card__a:focus-visible { outline: 1px solid var(--lamp); outline-offset: 8px; }
-/* місце й статус відповідають на «де це» і «чи можна читати» — не дрібніше 14 px навіть на телефоні */
-.card__place { font-family: 'Cormorant SC', serif; letter-spacing: .06em; font-size: max(14px, .74em); line-height: 1.25; opacity: .9; }
-.card__title { font-family: 'Cormorant SC', serif; font-size: 1.22em; line-height: 1.1; }
-.card__state { font-family: 'Cormorant SC', serif; letter-spacing: .08em; font-size: max(14px, .7em); color: var(--paper-d); opacity: .85; }
-.card--live .card__state { color: var(--lamp); opacity: 1; font-size: max(15px, .76em); }
-.card__state i { font-style: normal; display: inline-block; transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
-.card__a:hover .card__state i, .card__a:focus-visible .card__state i { transform: translateX(.25em); }
-/* доступна легенда — тепле світіння постійно; майбутні — тихіша «полиця»: знахідка менша й приглушена, назва блідіша.
-   Рамка знахідки та сама (рядки підписів у сітці стоять рівно), зменшується лише зображення всередині. */
-.card--live .card__art::before { opacity: .7; }
-/* «Готується» — анонсована наступна легенда: трохи тихіша за доступну, ледь тепле світло */
-.card--soon .card__art::before { opacity: .22; }
-.card--soon .card__img { transform: scale(.88); filter: grayscale(.2) brightness(.9); }
-.card--soon .card__title { opacity: .88; }
-.card--soon .card__state { color: var(--paper); opacity: .9; }
-/* «Планується» — найтихіша полиця: менша, приглушена знахідка, без світла */
-.card--planned .card__art::before { opacity: 0; }
-.card--planned .card__img { transform: scale(.76); filter: grayscale(.6) brightness(.68); }
-.card--planned .card__title { opacity: .62; }
-.card--planned .card__state { opacity: .7; }
-@media (min-width: 900px) { .cards { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2rem; } }
-
-/* «Наступні міста» — окремий блок після каталогу; заголовок — як у розділу «Усі легенди» */
-.next { padding: 10svh clamp(1rem, 4vw, 3rem) 14svh; text-align: center; background: var(--abyss); }
-.next__list { max-width: 44rem; margin: 1.4em auto 0; font-family: 'Cormorant SC', serif; letter-spacing: .1em; line-height: 2; opacity: .68; font-size: .98em; }
-
-/* ───────── Дивопис · редакційне оформлення головної ───────── */
 .intro {
-  z-index: 3;
-  color: var(--soot);
-  text-shadow: 0 1px 24px rgba(246, 237, 216, .32);
+  position: absolute;
+  z-index: 4;
+  top: clamp(9rem, 21svh, 14rem);
+  left: clamp(1.4rem, 8vw, 8.5rem);
+  width: min(56rem, 74vw);
+  padding: 0;
+  color: var(--paper);
+  text-align: left;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, .22);
+  will-change: transform, opacity;
 }
 .intro__eyebrow, .section-eyebrow {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: .8rem;
-  color: var(--clay);
+  gap: .7rem;
+  color: var(--bronze);
   font-family: 'Cormorant SC', serif;
-  font-size: max(13px, .66em);
-  letter-spacing: .27em;
+  font-size: max(13px, .65em);
+  letter-spacing: .24em;
   text-transform: uppercase;
 }
-.intro__eyebrow { margin: 0 auto clamp(1.15rem, 3.2svh, 2.5rem); }
-.intro__eyebrow span { width: clamp(22px, 3vw, 48px); height: 1px; background: currentColor; opacity: .56; }
+.intro__eyebrow { margin-bottom: clamp(1.3rem, 3.6svh, 2.6rem); }
+.intro__eyebrow-mark { color: var(--lamp); font-size: 1.3em; }
 .intro__h1 {
-  font-size: clamp(4rem, min(10.3vw, 16svh), 10.8rem);
-  letter-spacing: .025em;
-  line-height: .8;
-  text-shadow: 0 2px 0 rgba(255, 251, 239, .32), 0 12px 40px rgba(246, 237, 216, .22);
+  max-width: 14ch;
+  font-family: 'Cormorant SC', serif;
+  font-size: clamp(4rem, 7.4vw, 8.4rem);
+  font-weight: 500;
+  line-height: .88;
+  letter-spacing: -.015em;
+  text-wrap: balance;
 }
-.intro__h1 span {
-  margin-top: .48em;
-  font-size: .235em;
-  line-height: 1.35;
-  letter-spacing: .48em;
-  padding-left: .48em;
-  text-transform: uppercase;
-}
+.intro__h1 em, .next__h em, .home-end h2 em { color: var(--lamp); font-weight: 500; }
 .intro__lead {
   max-width: 28em;
-  margin-top: 1.15em;
-  font-size: clamp(1.15rem, min(1.8vw, 3.5svh), 1.65rem);
-  line-height: 1.3;
+  margin-top: 1.25em;
+  color: rgba(245, 239, 225, .82);
+  font-size: clamp(1.1rem, 1rem + .5vw, 1.45rem);
+  font-style: italic;
+  line-height: 1.38;
 }
-.intro__actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: .65rem 1.5rem;
-  margin-top: clamp(1.2rem, 3svh, 2rem);
-}
+.intro__actions { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem 1.4rem; margin-top: clamp(1.5rem, 4svh, 2.5rem); }
 .intro__read {
-  min-height: 50px;
-  margin-top: 0;
-  padding-inline: 1.7em;
-  background: #211910;
-  box-shadow: 0 8px 24px rgba(45, 31, 17, .19);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.15em;
+  min-height: 54px;
+  margin: 0;
+  padding: .85em 1.45em;
+  color: #151612;
+  background: var(--lamp);
+  font-size: max(15px, .79em);
   font-style: normal;
-  letter-spacing: .03em;
+  letter-spacing: .08em;
+  text-decoration: none;
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  transition: background .25s, transform .25s;
 }
-.intro__read:hover, .intro__read:focus-visible { background: #382718; }
+.intro__read:hover, .intro__read:focus-visible { background: #f4cf89; transform: translateY(-2px); }
+.intro__read:focus-visible { outline: 2px solid var(--paper); outline-offset: 5px; }
+.intro__read i { font-style: normal; font-size: 1.2em; }
 .intro__browse {
   display: inline-flex;
   align-items: center;
-  gap: .65em;
+  gap: .7em;
   min-height: 48px;
-  padding: .45em .8em;
-  color: #38291d;
+  padding: .45em .7em;
+  color: var(--paper);
   font-family: 'Cormorant SC', serif;
-  font-size: max(14px, .78em);
-  letter-spacing: .11em;
+  font-size: max(14px, .72em);
+  letter-spacing: .14em;
   text-decoration: none;
-  border-bottom: 1px solid rgba(56, 41, 29, .32);
-  transition: border-color .25s, color .25s;
+  border-bottom: 1px solid rgba(230, 212, 187, .44);
+  transition: color .25s, border-color .25s;
 }
-.intro__browse span { color: var(--cinnabar); transition: transform .25s; }
-.intro__browse:hover, .intro__browse:focus-visible { color: var(--cinnabar); border-color: var(--cinnabar); }
-.intro__browse:hover span, .intro__browse:focus-visible span { transform: translateY(3px); }
-.intro__browse:focus-visible { outline: 2px solid var(--cinnabar); outline-offset: 4px; }
-
-/* сцена залишається головним зображенням, але її контури тепер працюють як титульний аркуш */
-.fx .intro { top: clamp(calc(var(--bar) + 3svh), 8.5svh, 8rem); }
-.fx .gate__still { filter: saturate(.84) contrast(1.025); }
-.gate__hint { box-shadow: 0 5px 24px rgba(23, 19, 15, .3), 0 0 0 4px rgba(230, 212, 187, .12); }
-
-/* анонс нової легенди: артефакт у світлі, не картинка в каталозі */
-.feature { position: relative; }
-.feature::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse at 50% 38%, rgba(190, 153, 110, .08), transparent 55%);
-}
-.feature__art { isolation: isolate; }
-.feature__art::before {
-  content: '';
-  position: absolute;
-  inset: 7%;
-  border: 1px solid rgba(190, 153, 110, .3);
-  border-radius: 50%;
-  box-shadow: 0 0 0 12px rgba(190, 153, 110, .025), inset 0 0 60px rgba(190, 153, 110, .06);
-}
-.feature__art::after {
-  content: 'ЗНАЙДЕНО ПІД ЗЕМЛЕЮ';
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  bottom: 3%;
-  transform: translateX(-50%);
-  color: var(--bronze);
-  font-family: 'Cormorant SC', serif;
-  font-size: max(11px, .55em);
-  letter-spacing: .24em;
-  white-space: nowrap;
-}
-.feature__img { filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .28)); }
-.feature__kicker { color: var(--bronze); }
-.feature__place { font-size: max(14px, .78em); }
-.feature__title { font-size: clamp(2.6rem, 1.8rem + 3vw, 4.5rem); }
-.feature__hook { font-size: clamp(1.08rem, 1rem + .4vw, 1.3rem); line-height: 1.45; }
-.feature__cta { padding-inline: 1.7em; }
-
-/* каталог: врівноважена галерея знахідок */
-.all {
-  min-height: auto;
-  padding-top: clamp(5.5rem, 11svh, 9rem);
-  padding-bottom: clamp(5rem, 11svh, 9rem);
-  background:
-    radial-gradient(ellipse 70% 48% at 50% 4%, rgba(190, 153, 110, .08), transparent 72%),
-    var(--abyss);
-}
-.section-eyebrow { color: var(--bronze); font-size: max(13px, .68em); }
-.all__h, .next__h { margin-top: .35em; }
-.all__intro { margin: .55em auto 0; text-align: center; color: rgba(234, 226, 210, .68); font-style: italic; }
-.all .cards { margin-top: clamp(2.6rem, 6svh, 4.6rem); gap: 2.7rem 1.3rem; }
-.card { position: relative; padding: 0 .45rem 1.15rem; align-content: start; }
-.card__art {
-  max-width: 260px;
-  border: 1px solid rgba(190, 153, 110, .18);
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(230, 212, 187, .055), transparent 68%);
-  overflow: visible;
-}
-.card__art::after {
-  content: '';
-  position: absolute;
-  inset: 4%;
-  border: 1px solid rgba(190, 153, 110, .13);
-  border-radius: 50%;
-  pointer-events: none;
-  transition: border-color .4s, transform .6s;
-}
-.card__a:hover .card__art::after, .card__a:focus-visible .card__art::after { border-color: rgba(232, 169, 69, .45); transform: scale(1.045); }
-.card__img { padding: 7%; }
-.card__place { margin-top: .35rem; color: var(--bronze); }
-.card__title { max-width: 15ch; min-height: 2.2em; font-size: clamp(1.12rem, 1rem + .4vw, 1.42rem); }
-.card__state { padding-top: .3rem; }
-.card--live .card__state::before { content: '↗ '; }
-.card--soon, .card--planned { cursor: default; }
-.card--live::after, .card--soon::after, .card--planned::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 28%;
-  right: 28%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(190, 153, 110, .35), transparent);
-}
-
-/* майбутня мапа — міста як невеликі точки світла, а не нескінченний рядок */
-.next {
-  position: relative;
-  padding: clamp(4.5rem, 10svh, 8rem) clamp(1rem, 4vw, 3rem) clamp(5.5rem, 12svh, 9rem);
-  overflow: hidden;
-  background: linear-gradient(180deg, var(--abyss), #11191a 48%, var(--abyss));
-}
-.next::before, .next::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  width: min(70vw, 48rem);
-  height: 1px;
-  transform: translateX(-50%);
-  background: linear-gradient(90deg, transparent, rgba(190, 153, 110, .3), transparent);
-}
-.next::before { top: 0; }
-.next::after { bottom: 0; }
-.next__h { max-width: 18ch; margin-inline: auto; text-wrap: balance; }
-.next__list {
+.intro__browse:hover, .intro__browse:focus-visible { color: var(--lamp); border-color: var(--lamp); }
+.intro__browse:focus-visible { outline: 1px solid var(--lamp); outline-offset: 4px; }
+.intro__browse span { color: var(--lamp); }
+.intro__edition {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: .55rem;
-  max-width: 58rem;
-  margin: clamp(1.6rem, 4svh, 2.7rem) auto 0;
-  opacity: 1;
-  font-size: max(14px, .78em);
-  letter-spacing: .07em;
-  line-height: 1.3;
+  align-items: center;
+  gap: .7rem;
+  margin-top: clamp(2rem, 7svh, 4.8rem);
+  color: rgba(230, 212, 187, .66);
+  font-family: 'Cormorant SC', serif;
+  font-size: max(12px, .62em);
+  letter-spacing: .2em;
 }
-.next__list span {
-  padding: .55em .9em;
-  border: 1px solid rgba(190, 153, 110, .2);
-  border-radius: 999px;
-  color: rgba(234, 226, 210, .76);
-  transition: color .25s, border-color .25s, background .25s;
-}
-.next__list span:hover { color: var(--paper); border-color: rgba(232, 169, 69, .55); background: rgba(232, 169, 69, .06); }
+.intro__edition span { color: var(--lamp); font-size: 1.25em; }
+.intro__edition i { width: 28px; height: 1px; background: var(--bronze); }
 
-@media (min-width: 900px) {
-  .all .cards { gap: 3rem 1.4rem; }
-  .card { padding-inline: .2rem; }
+.gate__hint {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: .8em;
+  min-height: 44px;
+  padding: .55em 1em;
+  color: rgba(245, 239, 225, .82);
+  background: rgba(8, 13, 13, .35);
+  border: 1px solid rgba(230, 212, 187, .23);
+  border-radius: 999px;
+  font-family: 'Cormorant SC', serif;
+  font-size: max(13px, .65em);
+  letter-spacing: .14em;
+  text-decoration: none;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: background .25s, border-color .25s, opacity .3s;
 }
-@media (max-width: 699px) {
-  .intro__eyebrow { font-size: 12px; letter-spacing: .18em; gap: .55rem; }
-  .intro__h1 { font-size: clamp(3.7rem, 15vw, 5.8rem); }
-  .intro__h1 span { letter-spacing: .3em; padding-left: .3em; }
-  .intro__lead { max-width: 21em; }
-  .intro__actions { gap: .45rem; }
-  .intro__read { font-size: 1rem; padding-inline: 1.25em; }
-  .intro__browse { min-height: 42px; }
-  .feature__art { width: min(66vw, 340px); }
-  .all .cards { gap: 2rem .65rem; }
-  .card { padding-inline: .1rem; }
-  .card__title { font-size: 1.08rem; }
-  .card__place { font-size: 13px; letter-spacing: .025em; }
-  .card__state { font-size: 13px; }
+.gate__hint:hover, .gate__hint:focus-visible { background: rgba(8, 13, 13, .72); border-color: var(--lamp); }
+.gate__hint:focus-visible { outline: 1px solid var(--lamp); outline-offset: 4px; }
+.gate__hint i { color: var(--lamp); font-style: normal; animation: nudge 2.3s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translateY(4px); } }
+
+.feature {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  gap: 1.2rem;
+  padding: clamp(5rem, 12svh, 9rem) 1.4rem;
+  color: var(--paper);
+  background: var(--abyss);
+  text-align: center;
 }
-@media (max-width: 380px) {
-  .intro__eyebrow span { width: 14px; }
-  .intro__h1 { font-size: 3.35rem; }
+.feature__art { position: relative; width: min(72vw, 430px); aspect-ratio: 1; isolation: isolate; }
+.feature__glow { position: absolute; inset: -16%; background: radial-gradient(closest-side, rgba(232, 169, 69, .3), rgba(232, 169, 69, .08) 47%, transparent); pointer-events: none; }
+.feature__art::before { content: ''; position: absolute; inset: 7%; border: 1px solid rgba(190, 153, 110, .28); border-radius: 50%; box-shadow: 0 0 0 14px rgba(190, 153, 110, .025); }
+.feature__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 16px 25px rgba(0,0,0,.28)); }
+.feature__text { max-width: 34rem; }
+.feature__kicker { color: var(--bronze); font-family: 'Cormorant SC', serif; font-size: max(14px, .72em); letter-spacing: .2em; }
+.feature__kicker span { color: var(--lamp); }
+.feature__place { margin-top: .7em; color: var(--lamp); font-family: 'Cormorant SC', serif; font-size: max(14px, .74em); letter-spacing: .17em; }
+.feature__title { margin: .25em 0 .35em; font-family: 'Cormorant SC', serif; font-size: clamp(2.8rem, 5vw, 5.2rem); font-weight: 500; line-height: .98; }
+.feature__hook { color: rgba(245, 239, 225, .83); font-size: clamp(1.08rem, 1rem + .3vw, 1.3rem); font-style: italic; line-height: 1.48; }
+.feature__cta { display: inline-flex; align-items: center; gap: 1.2em; min-height: 48px; margin-top: 1.4em; padding: .7em 1.3em; border: 1px solid rgba(232,169,69,.62); border-radius: 999px; color: var(--paper); font-family: 'Cormorant SC', serif; font-size: max(14px, .72em); letter-spacing: .13em; text-decoration: none; transition: color .25s, background .25s; }
+.feature__cta:hover, .feature__cta:focus-visible { color: var(--soot); background: var(--lamp); outline: none; }
+.feature__time { color: var(--bronze); }
+
+/* Сцена брами: візуальна обкладинка розчиняється, під нею рухається початкова гравюра. */
+.fx .gate { height: 355svh; }
+.fx .gate__stage { position: sticky; top: 0; height: 100vh; height: 100lvh; min-height: 0; }
+.fx .gate__stage::after { z-index: 3; }
+.fx .gate__cover { z-index: 2; transition: opacity .18s linear; }
+.fx .gate__still { display: block; z-index: 0; bottom: 0; left: 50%; top: auto; width: max(100%, 62lvh * 1930 / 815); height: auto; max-width: none; transform: translateX(-50%); }
+.fx .gate__scene { display: block; z-index: 1; opacity: 0; transition: opacity .55s ease; }
+.fx .gate.is-live .gate__scene { opacity: 1; }
+.fx .gate.is-live .gate__still { visibility: hidden; transition: visibility 0s .55s; }
+.fx .gate__fade { display: block; position: absolute; z-index: 3; inset: auto 0 0; height: 34%; pointer-events: none; opacity: 0; background: linear-gradient(transparent, rgba(12,18,20,.75) 55%, var(--abyss)); }
+.fx .intro { top: clamp(calc(var(--bar) + 3svh), 18svh, 14rem); }
+.fx .gate__hint { bottom: calc(100lvh - 100svh + 2.6svh); }
+.fx .feature { position: absolute; inset: 0 0 auto; z-index: 4; height: 100svh; display: grid; grid-template-rows: minmax(0, 1fr) auto; align-content: center; gap: .65rem; padding: calc(var(--bar) + 2svh) 1.4rem 5svh; background: none; visibility: hidden; }
+.fx .feature__art { width: auto; height: 100%; max-height: 44svh; max-width: 82vw; align-self: end; }
+.fx .feature__img { clip-path: inset(0% 0% 100% 0%); opacity: 0; will-change: clip-path, transform, opacity; }
+.fx .feature__text { text-shadow: 0 2px 16px rgba(0,0,0,.85); will-change: transform, opacity; }
+
+/* ─────────── 02 · Наступна історія: ще не відкрита, але вже відчутна ─────────── */
+.beyond { position: relative; display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(19rem, .82fr); min-height: min(78svh, 850px); overflow: hidden; color: var(--paper); background: #111817; }
+.beyond__pic { position: relative; min-height: 100%; overflow: hidden; }
+.beyond__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+.beyond__veil { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent 66%, #111817 100%), linear-gradient(0deg, rgba(7,12,12,.46), transparent 54%); }
+.beyond__stamp { position: absolute; left: clamp(1.5rem, 5vw, 5rem); bottom: clamp(1.5rem, 5vw, 4rem); display: flex; align-items: center; gap: .85rem; color: rgba(245,239,225,.75); font-family: 'Cormorant SC', serif; font-size: max(12px,.62em); letter-spacing: .2em; }
+.beyond__stamp span { color: var(--lamp); font-size: 1.8em; }
+.beyond__text { position: relative; z-index: 2; align-self: center; width: min(100%, 35rem); margin-left: -7vw; padding: 4rem clamp(1.5rem, 3vw, 3.8rem) 4rem 0; }
+.beyond .feature__title { font-size: clamp(3rem, 5.5vw, 6.2rem); }
+.beyond .feature__hook { max-width: 28em; }
+.beyond__status { display: flex; align-items: center; gap: .7em; margin-top: 1.6em; color: rgba(230,212,187,.67); font-family: 'Cormorant SC', serif; font-size: max(13px,.68em); letter-spacing: .1em; }
+.beyond__status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 14px rgba(232,169,69,.8); }
+.beyond__discover { display: inline-flex; gap: .7em; align-items: center; margin-top: 1.2em; color: var(--bronze); font-family: 'Cormorant SC', serif; font-size: max(13px,.68em); letter-spacing: .12em; text-decoration: none; }
+.beyond__discover:hover { color: var(--lamp); }
+
+/* ─────────── 03 · Архів: фільтрований каталог, як картотека легенд ─────────── */
+.all { position: relative; padding: clamp(5.5rem, 10vw, 9rem) clamp(1.2rem, 7vw, 7.5rem); color: var(--soot); background: var(--paper); }
+.archive__top { display: flex; justify-content: space-between; align-items: end; gap: 2rem; max-width: 90rem; margin: 0 auto; padding-bottom: clamp(2rem, 4vw, 3.4rem); border-bottom: 1px solid rgba(23,19,15,.2); }
+.all .section-eyebrow { color: var(--clay); }
+.all__h { margin-top: .3em; font-family: 'Cormorant SC', serif; font-size: clamp(3.1rem, 7vw, 7.5rem); font-weight: 500; line-height: .9; letter-spacing: -.02em; }
+.all__h em { color: var(--cinnabar); font-weight: 500; }
+.all__intro { max-width: 19em; padding-bottom: .3em; color: var(--clay); font-size: clamp(1rem, 1rem + .4vw, 1.3rem); font-style: italic; line-height: 1.35; }
+.archive__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 90rem; margin: 1.4rem auto 0; }
+.archive__count { color: rgba(23,19,15,.55); font-family: 'Cormorant SC', serif; font-size: max(12px,.62em); letter-spacing: .16em; }
+.archive__count span { margin-right: .45em; color: var(--cinnabar); font-size: 1.45em; }
+.archive__filters { display: flex; gap: .25rem; padding: .24rem; border: 1px solid rgba(23,19,15,.17); border-radius: 999px; }
+.archive__filter { display: inline-flex; align-items: center; gap: .55em; min-height: 38px; padding: .5em .9em; border: 0; border-radius: 999px; color: rgba(23,19,15,.64); background: transparent; font: 500 max(12px,.62em)/1 'Cormorant SC',serif; letter-spacing: .08em; cursor: pointer; transition: color .22s, background .22s; }
+.archive__filter span { opacity: .55; font-size: .85em; }
+.archive__filter:hover, .archive__filter:focus-visible { color: var(--soot); outline: 1px solid var(--clay); outline-offset: 2px; }
+.archive__filter.is-active { color: var(--paper); background: var(--soot); }
+.cards { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: clamp(1rem, 2.4vw, 2.4rem); max-width: 90rem; margin: clamp(2rem, 4vw, 3.6rem) auto 0; padding: 0; list-style: none; }
+.card { min-width: 0; }
+.card[hidden] { display: none; }
+.card__a { color: inherit; text-decoration: none; }
+.card, .card__a { display: grid; align-content: start; justify-items: start; gap: .25rem; }
+.card__art { position: relative; width: 100%; aspect-ratio: .82; display: grid; place-items: center; margin-bottom: .9rem; overflow: hidden; border: 1px solid rgba(23,19,15,.14); background: linear-gradient(145deg,#e1d2bd,#f1e8d7 52%,#d8c8b2); }
+.card__art::after { content: ''; position: absolute; inset: 12px; border: 1px solid rgba(23,19,15,.12); pointer-events: none; transition: inset .45s, border-color .45s; }
+.card__img { width: 100%; height: 100%; padding: 8%; object-fit: contain; mix-blend-mode: multiply; transition: transform .65s cubic-bezier(.2,.7,.2,1); }
+.card__num { position: absolute; z-index: 2; top: 1rem; left: 1rem; color: rgba(23,19,15,.62); font-family: 'Cormorant SC',serif; font-size: max(12px,.65em); letter-spacing: .1em; }
+.card__art-cta { position: absolute; z-index: 3; right: 1rem; bottom: 1rem; display: inline-flex; align-items: center; gap: .6em; padding: .45em .7em; color: var(--paper); background: var(--soot); font-family: 'Cormorant SC',serif; font-size: 11px; letter-spacing: .13em; opacity: 0; transform: translateY(5px); transition: opacity .25s, transform .25s; }
+.card__a:hover .card__art::after, .card__a:focus-visible .card__art::after { inset: 7px; border-color: rgba(184,56,42,.46); }
+.card__a:hover .card__img, .card__a:focus-visible .card__img { transform: scale(1.07) rotate(-1.5deg); }
+.card__a:hover .card__art-cta, .card__a:focus-visible .card__art-cta { opacity: 1; transform: none; }
+.card__meta { display: flex; width: 100%; justify-content: space-between; gap: .5rem; color: var(--clay); font-family: 'Cormorant SC',serif; font-size: max(12px,.62em); letter-spacing: .045em; }
+.card__place { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card__era { flex: none; color: rgba(23,19,15,.5); }
+.card__title { min-height: 2.4em; margin-top: .35rem; font-family: 'Cormorant SC',serif; font-size: clamp(1.05rem, 1rem + .5vw, 1.45rem); line-height: 1.08; }
+.card__state { display: flex; align-items: center; gap: .45em; margin-top: .7rem; color: rgba(23,19,15,.54); font-family: 'Cormorant SC',serif; font-size: max(12px,.62em); letter-spacing: .09em; }
+.card--live .card__state { color: #815b23; }
+.card--live .card__state i { font-style: normal; transition: transform .25s; }
+.card--live .card__a:hover .card__state i { transform: translateX(4px); }
+.card--soon .card__state::before { content: '◌'; color: #a36f20; font-size: 1.3em; }
+.card--planned .card__state::before { content: '·'; color: rgba(23,19,15,.45); font-size: 1.5em; }
+.card--soon .card__img, .card--planned .card__img { opacity: .8; }
+
+/* ─────────── 04 · Атлас-сузір’я: зв’язки між місцями, не туристична мапа ─────────── */
+.next { position: relative; overflow: hidden; padding: clamp(5.5rem, 10vw, 9rem) clamp(1.2rem, 7vw, 7.5rem); color: var(--paper); background: radial-gradient(ellipse 70% 55% at 48% 42%, rgba(190,153,110,.09), transparent 72%), #101615; }
+.atlas__header { max-width: 90rem; margin: 0 auto clamp(2.4rem, 5vw, 4.8rem); }
+.next .section-eyebrow { color: var(--bronze); }
+.next__h { margin-top: .4em; font-family: 'Cormorant SC',serif; font-size: clamp(2.8rem, 6.5vw, 6.8rem); font-weight: 500; line-height: .95; letter-spacing: -.02em; }
+.next__h em { color: var(--lamp); }
+.atlas__body { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(18rem,.8fr); align-items: center; gap: clamp(2rem, 6vw, 7rem); max-width: 90rem; margin: 0 auto; }
+.atlas__chart { position: relative; width: min(100%, 690px); aspect-ratio: 1.2; isolation: isolate; border: 1px solid rgba(190,153,110,.22); background: radial-gradient(ellipse at 50% 49%, rgba(232,169,69,.08), transparent 44%); }
+.atlas__chart::before, .atlas__chart::after { content: ''; position: absolute; inset: 5%; border: 1px solid rgba(190,153,110,.11); border-radius: 50%; pointer-events: none; }
+.atlas__chart::after { inset: 13%; border-style: dashed; opacity: .45; }
+.atlas__chart-head { position: absolute; z-index: 1; top: 1rem; left: 1.1rem; right: 1.1rem; display: flex; justify-content: space-between; gap: 1rem; color: rgba(230,212,187,.53); font-family: 'Cormorant SC',serif; font-size: 10px; letter-spacing: .15em; }
+.atlas__lines { position: absolute; inset: 4%; width: 92%; height: 92%; overflow: visible; }
+.atlas__contour { stroke: rgba(190,153,110,.16); stroke-width: 1; }
+.atlas__orbit { stroke: rgba(190,153,110,.12); stroke-width: 1; stroke-dasharray: 2 8; transform-origin: center; animation: atlas-orbit 90s linear infinite; }
+.atlas__orbit--inner { stroke: rgba(232,169,69,.13); stroke-dasharray: 1 7; animation-direction: reverse; animation-duration: 60s; }
+.atlas__route { stroke: rgba(232,169,69,.58); stroke-width: 1.4; stroke-dasharray: 5 7; stroke-linecap: round; animation: route-trace 16s linear infinite; }
+@keyframes atlas-orbit { to { transform: rotate(360deg); } }
+@keyframes route-trace { to { stroke-dashoffset: -96; } }
+.atlas__pin { position: absolute; z-index: 2; display: grid; grid-template-columns: 10px auto; align-items: center; column-gap: .55rem; color: var(--paper); font-family: 'Cormorant SC',serif; font-size: clamp(11px,.7em,15px); letter-spacing: .06em; text-decoration: none; white-space: nowrap; transition: color .2s, transform .2s; }
+.atlas__pin i { grid-row: span 2; width: 8px; height: 8px; border: 1px solid var(--lamp); border-radius: 50%; box-shadow: 0 0 0 4px rgba(232,169,69,.1), 0 0 15px rgba(232,169,69,.55); }
+.atlas__pin b { color: var(--bronze); font-size: .74em; font-weight: 500; letter-spacing: .12em; }
+.atlas__pin:hover, .atlas__pin:focus-visible { z-index: 3; color: var(--lamp); transform: translateY(-3px); outline: none; }
+.atlas__pin:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+.atlas__pin--kyiv { left: 51%; top: 35%; }
+.atlas__pin--kamianets { left: 29%; top: 64%; }
+.atlas__pin--tarakaniv { left: 18%; top: 27%; }
+.atlas__pin--carpathians { left: 39%; top: 71%; }
+.atlas__pin--lviv { left: 16%; top: 46%; }
+.atlas__legend { position: absolute; bottom: 1rem; left: 1rem; right: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; color: rgba(230,212,187,.45); font-family: 'Cormorant SC',serif; font-size: 9px; letter-spacing: .12em; }
+.atlas__legend-dot { width: 6px; height: 6px; border: 1px solid var(--lamp); border-radius: 50%; }
+.atlas__legend-line { width: 25px; height: 1px; margin-left: .6rem; background: var(--lamp); }
+.atlas__cities { max-width: 28rem; }
+.atlas__note { color: rgba(230,212,187,.72); font-size: clamp(1.15rem,1.1rem + .35vw,1.4rem); font-style: italic; line-height: 1.48; }
+.atlas__future { margin-top: 2rem; border-top: 1px solid rgba(190,153,110,.3); border-bottom: 1px solid rgba(190,153,110,.3); }
+.atlas__future summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 58px; color: var(--paper); font-family: 'Cormorant SC',serif; font-size: max(14px,.75em); letter-spacing: .1em; cursor: pointer; list-style: none; }
+.atlas__future summary::-webkit-details-marker { display: none; }
+.atlas__future summary i { color: var(--lamp); font-size: 1.5em; font-style: normal; transition: transform .25s; }
+.atlas__future[open] summary i { transform: rotate(45deg); }
+.next__list { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0; padding: 0 0 1.2rem; }
+.next__list span { padding: .38em .65em; border: 1px solid rgba(190,153,110,.2); border-radius: 999px; color: rgba(230,212,187,.63); font-family: 'Cormorant SC',serif; font-size: max(12px,.65em); letter-spacing: .04em; }
+
+/* ─────────── 05 · Завершення маршруту ─────────── */
+.home-end { position: relative; display: grid; min-height: min(72svh, 760px); place-items: center; overflow: hidden; isolation: isolate; color: var(--paper); background: #0c1214; text-align: center; }
+.home-end::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,rgba(8,13,13,.89),rgba(8,13,13,.34)),linear-gradient(0deg,rgba(8,13,13,.7),transparent 70%); }
+.home-end__art { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 56%; filter: saturate(.7); }
+.home-end__content { width: min(100% - 2.5rem, 54rem); padding: 6rem 0; }
+.home-end .section-eyebrow { justify-content: center; }
+.home-end h2 { margin-top: .7em; font-family: 'Cormorant SC',serif; font-size: clamp(2.8rem,7vw,7rem); font-weight: 500; line-height: .96; text-wrap: balance; }
+.home-end__link { display: inline-flex; align-items: center; gap: 1.1em; margin-top: 2rem; padding: .8em 1.25em; color: var(--soot); background: var(--lamp); font-family: 'Cormorant SC',serif; font-size: max(14px,.78em); letter-spacing: .12em; text-decoration: none; transition: transform .25s, background .25s; }
+.home-end__link:hover, .home-end__link:focus-visible { background: #f4cf89; transform: translateY(-3px); outline: none; }
+
+/* ─────────── Спільні переходи й адаптивність ─────────── */
+.dive { position: fixed; inset: 0; z-index: 70; background: var(--paper); clip-path: circle(0 at 50% 50%); pointer-events: none; }
+.bar { height: var(--bar); padding-top: env(safe-area-inset-top); color: var(--paper); }
+.bar::before { opacity: 0; }
+.bar::after { opacity: 1; }
+.bar.is-dark { color: var(--paper); }
+html:not(.fx) .bar { position: absolute; }
+@media (max-aspect-ratio: 1 / 1) {
+  .fx .gate__still { width: max(100%, 80lvh * 1930 / 815); transform: translateX(-50.52%); }
+}
+@media (max-aspect-ratio: 3 / 4) {
+  .fx .gate__still { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; transform: none; }
+}
+@media (min-width: 900px) and (min-aspect-ratio: 1 / 1) {
+  .fx .feature { grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr); grid-template-rows: 1fr; align-items: center; column-gap: 4vw; padding: calc(var(--bar) + 2svh) 8vw 4svh; text-align: left; }
+  .fx .feature__art { width: min(38vw,64svh); height: auto; max-height: none; justify-self: end; align-self: center; }
+  .fx .feature__text { justify-self: start; }
+}
+@media (max-width: 899px) {
+  .cards { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 2.4rem; }
+  .card__title { min-height: 0; }
+  .beyond { grid-template-columns: minmax(0,1fr); }
+  .beyond__pic { min-height: 0; aspect-ratio: .82; }
+  .beyond__veil { background: linear-gradient(0deg,#111817 0%,transparent 38%),linear-gradient(0deg,rgba(7,12,12,.4),transparent 60%); }
+  .beyond__text { width: auto; margin: -2.8rem 0 0; padding: 0 clamp(1.4rem,6vw,3rem) 4.5rem; }
+  .atlas__body { grid-template-columns: minmax(0,1fr); }
+  .atlas__chart { width: 100%; max-width: 660px; margin-inline: auto; }
+  .atlas__cities { max-width: 46rem; margin-inline: auto; }
+}
+@media (max-width: 600px) {
+  :root { --bar: 58px; }
+  .bar { padding-inline: max(1rem,env(safe-area-inset-left)) max(1rem,env(safe-area-inset-right)); }
+  .bar__brand span { display: none; }
+  .bar__nav { gap: .85rem; }
+  .bar__link { font-size: 12px; letter-spacing: .07em; }
+  .gate__stage { min-height: 92svh; }
+  .gate__stage::after { background: linear-gradient(90deg,rgba(8,13,13,.8),rgba(8,13,13,.24) 78%),linear-gradient(0deg,rgba(8,13,13,.4),transparent 40%); }
+  .gate__cover { object-position: 67% 50%; }
+  .intro { top: clamp(8.5rem,20svh,11rem); left: 1.4rem; width: min(86vw,34rem); }
+  .intro__eyebrow { margin-bottom: 1.25rem; font-size: 11px; letter-spacing: .17em; }
+  .intro__h1 { max-width: 10ch; font-size: clamp(3.35rem,14vw,5.2rem); }
+  .intro__lead { max-width: 20em; margin-top: 1em; font-size: 1.05rem; }
+  .intro__actions { align-items: flex-start; gap: .5rem .8rem; margin-top: 1.4rem; }
+  .intro__read { min-height: 48px; padding: .75em 1.05em; font-size: 14px; }
+  .intro__browse { min-height: 44px; font-size: 12px; }
+  .intro__edition { margin-top: 1.5rem; font-size: 10px; }
+  .gate__hint { bottom: max(1.25rem,env(safe-area-inset-bottom)); font-size: 11px; }
+  .feature { padding-block: 5rem; }
+  .fx .feature { padding: calc(var(--bar) + 2svh) 1.2rem 4svh; }
+  .fx .feature__art { max-height: 38svh; }
+  .beyond__pic { min-height: 72vw; }
+  .beyond__text { padding-bottom: 3.6rem; }
+  .all, .next { padding-inline: 1.25rem; }
+  .archive__top { display: block; }
+  .all__h { font-size: clamp(3.2rem,14vw,5rem); }
+  .all__intro { margin-top: 1rem; }
+  .archive__toolbar { align-items: flex-start; flex-direction: column; margin-top: 1.2rem; }
+  .archive__filter { min-height: 36px; padding-inline: .7em; font-size: 11px; }
+  .cards { gap: 1.8rem .8rem; margin-top: 1.5rem; }
+  .card__art { aspect-ratio: .76; margin-bottom: .55rem; }
+  .card__art::after { inset: 7px; }
+  .card__num { top: .65rem; left: .65rem; font-size: 11px; }
+  .card__meta { display: block; font-size: 11px; }
+  .card__era { display: block; margin-top: .16rem; }
+  .card__title { margin-top: .25rem; font-size: 1.12rem; }
+  .card__state { margin-top: .45rem; font-size: 11px; letter-spacing: .04em; }
+  .card__art-cta { right: .65rem; bottom: .65rem; }
+  .next__h { font-size: clamp(2.6rem,11.5vw,4.6rem); }
+  .atlas__body { gap: 2rem; }
+  .atlas__chart { aspect-ratio: .98; }
+  .atlas__chart-head { top: .7rem; left: .7rem; right: .7rem; font-size: 8px; }
+  .atlas__pin { font-size: 10px; }
+  .atlas__pin--kyiv { left: 53%; top: 35%; }
+  .atlas__pin--kamianets { left: 23%; top: 62%; }
+  .atlas__pin--tarakaniv { left: 12%; top: 27%; }
+  .atlas__pin--carpathians { left: 35%; top: 69%; }
+  .atlas__pin--lviv { left: 10%; top: 45%; }
+  .atlas__legend { bottom: .7rem; left: .7rem; right: .7rem; font-size: 7px; gap: .4rem; }
+  .home-end { min-height: 66svh; }
+  .home-end .section-eyebrow { font-size: 10px; letter-spacing: .14em; }
+}
+@media (max-width: 360px) {
+  .bar__nav { gap: .55rem; }
+  .intro { width: 90vw; }
+  .intro__h1 { font-size: 3.15rem; }
   .intro__actions { flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .intro__browse, .intro__browse span, .next__list span, .card__art::after { transition: none; }
+  .gate__hint i, .atlas__orbit, .atlas__route { animation: none; }
+  .intro__read, .intro__browse, .feature__cta, .card__img, .archive__filter, .home-end__link { transition: none; }
 }
