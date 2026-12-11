@@ -34,7 +34,7 @@ CI: `.github/workflows/build.yml` runs `npm ci && npm run build` on every push/P
 | Icons, manifest, social previews | `npm run meta` (`scripts/meta-assets.mjs` → `public/favicon.*`, `icon-*.png`, `site.webmanifest`, `og/*.jpg`) |
 | Cut out a find | `python scripts/cutout.py --all` or `<name>[:k[:x,y;x,y]]` (`art/sources/<name>.png` → `art/<name>-cut.png`; 1024×1024, 84% fill, zero-halo) |
 | Phone versions of full-screen art | `bash scripts/gen-mobile-art.sh [story\|404]` (→ `art/sources/*-m.png`, then copy to `art/` and `npm run images`) |
-| Public deploy (Cloudflare) | `npm run deploy` (build + `wrangler deploy -c wrangler.public.jsonc` → https://dyvopys.com; publishes — ask first) |
+| Public deploy (Cloudflare) | `npm run deploy` (build + `wrangler deploy -c wrangler.public.jsonc` → https://dyvopys.com; publishes — ask first; only from branch `dev`, see §10) |
 | Analytics report | `npm run stats [-- days]` (needs `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` with Account Analytics: Read) |
 | Generate story audio stems (Lyria) | `npm run audio:lavra` (requires `GEMINI_API_KEY`; outputs `public/audio/lavra-*.mp3` + `manifest.json`) |
 
@@ -188,7 +188,11 @@ Report honestly what was and was not verified.
 
 ## 10. Git
 
-- Default branch `main`. `art/` (PNG masters, ~110 MB) is deliberately **not** in git — it lives only on the author's machine with a separate
+- **Branches.** `dev` = exactly what is deployed on https://dyvopys.com (`npm run deploy` is run only from `dev`). All work happens
+  in feature branches cut from `dev` (`feat/…`, `fix/…`, agent worktrees `claude/…`); never commit directly to `dev`. To ship:
+  rebase/merge the feature branch onto the current `dev`, `npm run build`, verify (§8), fast-forward `dev` to it, then deploy from `dev`.
+  Before starting a feature, branch from the latest `dev`, not from `main` or an old feature branch. `main` is the old initial line (no deploy setup); do not deploy from it.
+- `art/` (PNG masters, ~110 MB) is deliberately **not** in git — it lives only on the author's machine with a separate
   backup. Everything the site needs is committed: `public/art/` WebP and generated `src/hero-layers.json`. Never delete `art/` files:
   they cannot be restored from the repository.
 - Small focused commits with an imperative summary line; build output and generated WebP follow the source change in the same commit. All git commit subjects and bodies are written in English.

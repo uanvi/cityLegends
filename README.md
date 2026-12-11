@@ -17,6 +17,8 @@ npm run meta       # іконки, site.webmanifest і прев'ю для соц
 
 Середовище: Node 24 (`.nvmrc`); для `scripts/*.py` — Python 3.12+ і `pip install -r requirements.txt`. CI (`.github/workflows/build.yml`) на кожну зміну робить `npm ci && npm run build`.
 
+Гілки: `dev` — рівно те, що зараз задеплоєно на https://dyvopys.com; деплой (`npm run deploy`) — лише з `dev`. Розробка — у фіча-гілках від свіжого `dev` (`feat/…`, `fix/…`); готову гілку переносимо на `dev`, збираємо, перевіряємо, пересуваємо `dev` і деплоїмо.
+
 Сторінки:
 
 | Адреса | Файл | Скрипт |
