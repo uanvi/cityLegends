@@ -9,8 +9,8 @@ Keep it current: when you change a command, a path or a convention, update this 
 **«Дивопис» — легенди українських міст** (working name; domain `dyvopys.com`, pending registration) — a visual-first anthology of Ukrainian city legends. Each legend is a hand-drawn
 scroll story: the reader scrolls and the scene moves with the text (layers, camera, light). Static site, no backend.
 
-- Home (`/`): engraved panorama → camera flies through a gate → corridor → announcement of the newest legend; below it, static sections
-  (next legend teaser, catalog `#all`, upcoming cities).
+- Home (`/`): an illustrated night threshold dissolves into the engraved gate/corridor scene → featured legend; below it, an interactive
+  filterable archive (`#all`), a city constellation linking the archive, and a fold-out index of upcoming places.
 - Story pages (`/<slug>.html`): one per legend. Live now: `more-pid-lavroyu.html` («Море під Лаврою», Київ, XVII ст.).
 - Simple pages: `about.html` («Про проєкт») and `404.html` (served by the host for unknown URLs; it has `<base href="/">`
   so relative assets work at any depth — keep it). Both use `src/page.js|page.css`; shared tokens and top bar live in `src/base.css`, the site footer in `src/foot.css`.
