@@ -20,7 +20,7 @@ scroll story: the reader scrolls and the scene moves with the text (layers, came
 ## 2. Commands
 
 Run from the repo root. Requirements: Node 24+ (`.nvmrc`), npm; Python 3.12+ with `pip install -r requirements.txt` for `scripts/*.py`; `codex` CLI only to generate new art.
-CI: `.github/workflows/build.yml` runs `npm ci && npm run build` on every push/PR to `main`.
+CI: `.github/workflows/build.yml` runs `npm ci && npm run build` on every push to `dev` and every PR. Remote: https://github.com/uanvi/cityLegends (public; default branch `dev`).
 
 | Task | Command |
 |---|---|
@@ -191,7 +191,8 @@ Report honestly what was and was not verified.
 - **Branches.** `dev` = exactly what is deployed on https://dyvopys.com (`npm run deploy` is run only from `dev`). All work happens
   in feature branches cut from `dev` (`feat/…`, `fix/…`, agent worktrees `claude/…`); never commit directly to `dev`. To ship:
   rebase/merge the feature branch onto the current `dev`, `npm run build`, verify (§8), fast-forward `dev` to it, then deploy from `dev`.
-  Before starting a feature, branch from the latest `dev`, not from `main` or an old feature branch. `main` is the old initial line (no deploy setup); do not deploy from it.
+  Before starting a feature, branch from the latest `dev`, not from an old feature branch. There is no `main`. Unshipped work-in-progress lives in `feat/…` branches
+  (e.g. `feat/na-plechakh`, `feat/home-atlas` — old bases, rebase onto `dev` before continuing). Remove a feature branch and its worktree once it is in `dev`.
 - `art/` (PNG masters, ~110 MB) is deliberately **not** in git — it lives only on the author's machine with a separate
   backup. Everything the site needs is committed: `public/art/` WebP and generated `src/hero-layers.json`. Never delete `art/` files:
   they cannot be restored from the repository.
